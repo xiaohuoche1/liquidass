@@ -1,4 +1,4 @@
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 
 "prefs.control.enabled" = "Etkinleştirildi";
 "prefs.control.blur" = "Bulanıklık";
@@ -133,7 +133,7 @@
 "prefs.misc.respring.title" = "Respring";
 "prefs.misc.respring.subtitle" = "SpringBoard'u yeniden başlatın";
 "prefs.misc.exit_safe_mode.title" = "Güvenli Moddan Çık";
-"prefs.misc.exit_safe_mode.subtitle" = "Etkinse Liquid (Gl)ass güvenli modundan çıkın.";
+"prefs.misc.exit_safe_mode.subtitle" = "Etkinse ios 27 季伯液态 güvenli modundan çıkın.";
 "prefs.misc.support.title" = "Destek Sunucumuza Katılın";
 "prefs.misc.support.subtitle" = "Discord üzerinden yardım ve güncellemeler alın";
 "prefs.misc.about.title" = "Daha Fazla Seçenek";

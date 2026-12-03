@@ -16,7 +16,7 @@ liquidass_FILES     = Tweak.x \
                       $(wildcard Hooks/*.x) \
                       $(wildcard LiquidAssPrefs/LGPrefsLiquid*.m) \
                       $(wildcard Shared/*.[xm])
-liquidass_CFLAGS    = -fobjc-arc
+liquidass_CFLAGS    = -fobjc-arc -Wno-deprecated-declarations
 liquidass_USE_MODULES = 0
 liquidass_FRAMEWORKS = UIKit QuartzCore CoreText CoreGraphics CoreMotion
 ifeq ($(THEOS_PACKAGE_SCHEME),roothide)

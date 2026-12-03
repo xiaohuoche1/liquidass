@@ -20,7 +20,7 @@ static NSString *LGGlassPreferencesPath(void) {
     static NSString *path;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        path = jbroot(@"/var/mobile/Library/Preferences/dylv.liquidassprefs.plist");
+        path = jbroot(@"/var/mobile/Library/Preferences/com.jiboteng.jiboyetai.prefs.plist");
     });
     return path;
 }
@@ -67,7 +67,7 @@ static BOOL LGNeedsGaussianIdentityFallback(void) {
 }
 
 static CFStringRef const kLGParametersReloadedNotification =
-    CFSTR("dylv.liquidglass/ParametersReloaded");
+    CFSTR("com.jiboteng.jiboyetai.glass/ParametersReloaded");
 static NSHashTable<LGLiveBackdropView *> *sLGAllGlasses;
 static BOOL sLGFilterRefreshSetup;
 static BOOL LGSpecularEnabledForFilterType(NSString *type) {
@@ -93,7 +93,7 @@ static CADisplayLink *sLGMotionDisplayLink;
 static BOOL sLGMotionEnabled;
 static CGFloat sLGMotionSensitivity = 2.0;
 static CGFloat sLGMotionLoggedSensitivity = -1.0;
-static CFStringRef const kLGMotionPrefsReloadNotification = CFSTR("dylv.liquidassprefs/Reload");
+static CFStringRef const kLGMotionPrefsReloadNotification = CFSTR("com.jiboteng.jiboyetai.prefs/Reload");
 
 static void LGApplyMotionHighlightAngle(void);
 static void LGRefreshMotionHighlights(void);
@@ -401,7 +401,7 @@ static const CGFloat kLGGlassEdgeWidth = 1.0;
         static uint32_t salt = 0;
         static dispatch_once_t onceToken;
         dispatch_once(&onceToken, ^{ salt = arc4random(); });
-        _lgGroupName = [NSString stringWithFormat:@"dylv.liquidglass.p%d.%08x.g%u",
+        _lgGroupName = [NSString stringWithFormat:@"com.jiboteng.jiboyetai.glass.p%d.%08x.g%u",
                                                   getpid(), salt, _lgId];
     }
     self.userInteractionEnabled = NO;
@@ -601,7 +601,7 @@ static const CGFloat kLGGlassEdgeWidth = 1.0;
             [layer setValue:@NO  forKey:@"layerUsesCoreImageFilters"];
             [layer setValue:@NO forKey:@"windowServerAware"];
             [layer setValue:_lgGroupName forKey:@"groupName"];
-            [layer setValue:@"dylv.liquidglass" forKey:@"groupNamespace"];
+            [layer setValue:@"com.jiboteng.jiboyetai.glass" forKey:@"groupNamespace"];
 
             [layer setValue:@YES forKey:@"ignoresScreenClip"];
             _backdropConfigured = YES;

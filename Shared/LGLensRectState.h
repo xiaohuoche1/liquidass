@@ -24,11 +24,11 @@ typedef struct {
 static inline const char *LGLensRectNotifyName(uint32_t slotIndex) {
     switch (slotIndex) {
         case LGLensRectSlotPrefsSegment:
-            return "dylv.liquidglass.lensrect.prefssegment";
+            return "com.jiboteng.jiboyetai.glass.lensrect.prefssegment";
         case LGLensRectSlotTabBarSelection:
-            return "dylv.liquidglass.lensrect.tabbarselect";
+            return "com.jiboteng.jiboyetai.glass.lensrect.tabbarselect";
         case LGLensRectSlotNowPlayingArtwork:
-            return "dylv.liquidglass.lensrect.npartwork";
+            return "com.jiboteng.jiboyetai.glass.lensrect.npartwork";
         default:
             return NULL;
     }

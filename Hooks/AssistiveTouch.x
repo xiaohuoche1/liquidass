@@ -72,7 +72,7 @@ static UIImage *CreateExposureGlowImage(CGFloat diameter) {
 
         self.lgView = [[LGLiveBackdropView alloc] initWithFrame:self.backgroundContainer.bounds
                                                      groupName:nil
-                                                    filterType:@"dylv.liquidglass.assistivetouch"];
+                                                    filterType:@"com.jiboteng.jiboyetai.glass.assistivetouch"];
         self.lgView.clipsToBounds = YES;
         self.lgView.layer.cornerRadius = radius;
         self.lgView.layer.cornerCurve = kCACornerCurveContinuous;
@@ -1126,13 +1126,13 @@ static void LGAssistiveTouchRestartRequested(CFNotificationCenterRef center, voi
     CFNotificationCenterAddObserver(
         CFNotificationCenterGetDarwinNotifyCenter(), NULL,
         LGAssistiveTouchPrefsChanged,
-        CFSTR("dylv.liquidassprefs/Reload"), NULL,
+        CFSTR("com.jiboteng.jiboyetai.prefs/Reload"), NULL,
         CFNotificationSuspensionBehaviorDeliverImmediately);
 
     CFNotificationCenterAddObserver(
         CFNotificationCenterGetDarwinNotifyCenter(), NULL,
         LGAssistiveTouchRestartRequested,
-        CFSTR("dylv.liquidassprefs/RestartAssistiveTouch"), NULL,
+        CFSTR("com.jiboteng.jiboyetai.prefs/RestartAssistiveTouch"), NULL,
         CFNotificationSuspensionBehaviorDeliverImmediately);
 }
 

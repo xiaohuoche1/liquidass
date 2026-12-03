@@ -6,15 +6,17 @@ LG_PACKAGE_VERSION := $(shell sed -n 's/^Version: //p' ../control | head -n 1)
 
 PREF_LOCAL_FILES := $(wildcard *.m)
 PREF_SHARED_FILES := ../Shared/LGSharedSupport.m ../Shared/LGLiveBackdropView.m ../Shared/LGFramework.m
-LiquidAssPrefs_FILES = $(PREF_LOCAL_FILES) $(PREF_SHARED_FILES)
+# AltList 以源码内嵌，避免依赖外部 AltList.framework 的运行时路径
+PREF_ALTLIST_FILES := $(wildcard ../vendor/AltList/*.m)
+LiquidAssPrefs_FILES = $(PREF_LOCAL_FILES) $(PREF_SHARED_FILES) $(PREF_ALTLIST_FILES)
 LiquidAssPrefs_FRAMEWORKS = UIKit QuartzCore CoreText CoreGraphics CoreMotion
 LiquidAssPrefs_INSTALL_PATH = /Library/PreferenceBundles
-LiquidAssPrefs_CFLAGS = -fobjc-arc -I../Shared -DLG_PACKAGE_VERSION=@\"$(LG_PACKAGE_VERSION)\"
+LiquidAssPrefs_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -I../Shared -I../vendor -Wno-tautological-pointer-compare -DLG_PACKAGE_VERSION=@\"$(LG_PACKAGE_VERSION)\"
 ifeq ($(THEOS_TARGET_NAME),iphone_simulator)
 LiquidAssPrefs_LDFLAGS += -undefined dynamic_lookup
 else
 LiquidAssPrefs_PRIVATE_FRAMEWORKS = Preferences
-LiquidAssPrefs_EXTRA_FRAMEWORKS += AltList
+	LiquidAssPrefs_FRAMEWORKS += MobileCoreServices
 endif
 ifeq ($(THEOS_PACKAGE_SCHEME),roothide)
 LiquidAssPrefs_CFLAGS += -F$(THEOS)/lib/iphone/rootless

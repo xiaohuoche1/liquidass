@@ -2,12 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDisplayName</key>
+	<string>ios 27 季伯液态</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
 	<string>LiquidAssPrefs</string>
 	<key>CFBundleIdentifier</key>
-	<string>dylv.liquidassprefs</string>
+	<string>com.jiboteng.jiboyetai.prefs</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
@@ -23,7 +25,7 @@
 	<key>MinimumOSVersion</key>
 	<string>3.0</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>LiquidAss needs photo library access so you can choose custom homescreen and lockscreen backdrop images.</string>
+	<string>季伯液态需要访问相册，用于选取自定义桌面与锁屏背景图。</string>
 	<key>NSPrincipalClass</key>
 	<string>LGPRootListController</string>
 </dict>

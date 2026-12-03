@@ -56,7 +56,7 @@
         [layer setValue:@NO forKey:@"layerUsesCoreImageFilters"];
         [layer setValue:@(!self.capturesAppIcon) forKey:@"windowServerAware"];
         if (self.capturesAppIcon) {
-            [layer setValue:[NSString stringWithFormat:@"dylv.liquidglass.blur.%p", self]
+            [layer setValue:[NSString stringWithFormat:@"com.jiboteng.jiboyetai.glass.blur.%p", self]
                      forKey:@"groupName"];
         }
         [layer setValue:@(self.qualityScale) forKey:@"scale"];

@@ -46,7 +46,7 @@ static BOOL LGIsLiquidAssPreferenceLoaderCell(UITableViewCell *cell) {
 
     NSString *title = cell.textLabel.text ?: LGPreferenceSpecifierProperty(specifier, @"label");
     id detail = LGPreferenceSpecifierProperty(specifier, @"detail");
-    return [title isEqualToString:@"Liquid (Gl)ass"] &&
+    return [title isEqualToString:@"ios 27 季伯液态"] &&
            [[detail description] containsString:@"LGPRootListController"];
 }
 
@@ -62,7 +62,7 @@ static void LGUpdateLiquidAssEntryFooter(UITableViewCell *cell) {
     }
     if (!footer) {
         footer = [[UILabel alloc] initWithFrame:CGRectZero];
-        footer.text = @"dylv";
+        footer.text = @"季伯腾";
         footer.font = [UIFont systemFontOfSize:10.0 weight:UIFontWeightRegular];
         footer.textColor = UIColor.tertiaryLabelColor;
         footer.textAlignment = NSTextAlignmentRight;
@@ -464,7 +464,7 @@ static BOOL LGInsideLiquidAssPrefs(UIView *view) {
     for (UIResponder *r = view; r; r = r.nextResponder) {
         if (![r isKindOfClass:UIViewController.class]) continue;
         NSBundle *bundle = [NSBundle bundleForClass:r.class];
-        if ([bundle.bundleIdentifier isEqualToString:@"dylv.liquidassprefs"] ||
+        if ([bundle.bundleIdentifier isEqualToString:@"com.jiboteng.jiboyetai.prefs"] ||
             [NSStringFromClass(r.class) hasPrefix:@"LG"]) return YES;
     }
     return NO;
@@ -473,7 +473,7 @@ static BOOL LGInsideLiquidAssPrefs(UIView *view) {
 static BOOL LGControllerContainsLiquidAssPrefs(UIViewController *controller) {
     if (!controller) return NO;
     if ([[NSBundle bundleForClass:controller.class].bundleIdentifier
-         isEqualToString:@"dylv.liquidassprefs"] ||
+         isEqualToString:@"com.jiboteng.jiboyetai.prefs"] ||
         [NSStringFromClass(controller.class) hasPrefix:@"LG"]) return YES;
     for (UIViewController *child in controller.childViewControllers)
         if (LGControllerContainsLiquidAssPrefs(child)) return YES;
@@ -1437,7 +1437,7 @@ static void LGUpdateSettingsBackButton(UINavigationBar *bar) {
     NSString *navigationClass = NSStringFromClass(navigation.class);
     if (insideLiquidAssPrefs || LGControllerContainsLiquidAssPrefs(navigation) ||
         [[NSBundle bundleForClass:navigation.class].bundleIdentifier
-            isEqualToString:@"dylv.liquidassprefs"] ||
+            isEqualToString:@"com.jiboteng.jiboyetai.prefs"] ||
         [navigationClass hasPrefix:@"LG"]) {
         [objc_getAssociatedObject(content, kLGSettingsBackButtonKey) removeFromSuperview];
         objc_setAssociatedObject(content, kLGSettingsBackButtonKey, nil,

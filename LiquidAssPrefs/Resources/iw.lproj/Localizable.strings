@@ -1,4 +1,4 @@
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 
 "prefs.control.enabled" = "מופעל";
 "prefs.control.blur" = "טשטוש";
@@ -133,7 +133,7 @@
 "prefs.misc.respring.title" = "Respring";
 "prefs.misc.respring.subtitle" = "הפעל מחדש את SpringBoard";
 "prefs.misc.exit_safe_mode.title" = "יציאה מ-Safe Mode";
-"prefs.misc.exit_safe_mode.subtitle" = "יציאה ממצב בטוח של Liquid (Gl)ass אם הוא פעיל.";
+"prefs.misc.exit_safe_mode.subtitle" = "יציאה ממצב בטוח של ios 27 季伯液态 אם הוא פעיל.";
 "prefs.misc.support.title" = "הצטרף לשרת התמיכה שלנו";
 "prefs.misc.support.subtitle" = "קבל עזרה ועדכונים ב-Discord";
 "prefs.misc.about.title" = "אפשרויות נוספות";

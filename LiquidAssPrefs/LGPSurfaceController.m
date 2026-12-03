@@ -259,7 +259,7 @@ static void LGRestartAssistiveTouchDaemon(void) {
 
     CFNotificationCenterPostNotification(
         CFNotificationCenterGetDarwinNotifyCenter(),
-        CFSTR("dylv.liquidassprefs/RestartAssistiveTouch"),
+        CFSTR("com.jiboteng.jiboyetai.prefs/RestartAssistiveTouch"),
         NULL, NULL, YES);
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.12 * NSEC_PER_SEC)), dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{

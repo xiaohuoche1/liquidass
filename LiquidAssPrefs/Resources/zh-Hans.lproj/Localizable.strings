@@ -1,4 +1,4 @@
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 
 "prefs.control.enabled" = "启用";
 "prefs.control.blur" = "模糊";
@@ -133,7 +133,7 @@
 "prefs.misc.respring.title" = "注销";
 "prefs.misc.respring.subtitle" = "注销";
 "prefs.misc.exit_safe_mode.title" = "退出安全模式";
-"prefs.misc.exit_safe_mode.subtitle" = "如处于安全模式，退出 Liquid (Gl)ass 安全模式。";
+"prefs.misc.exit_safe_mode.subtitle" = "如处于安全模式，退出 ios 27 季伯液态 安全模式。";
 "prefs.misc.support.title" = "加入我们的支持服务器";
 "prefs.misc.support.subtitle" = "在 Discord 上获取帮助和更新";
 "prefs.misc.about.title" = "更多选项";

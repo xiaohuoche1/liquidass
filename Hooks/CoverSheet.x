@@ -700,7 +700,7 @@ static void LGCoverSheetAddOpacityFade(UIView *view, CGFloat targetAlpha) {
     fade.duration = kLGCoverSheetHandoffDuration;
     fade.timingFunction = [CAMediaTimingFunction
         functionWithName:kCAMediaTimingFunctionEaseOut];
-    [view.layer addAnimation:fade forKey:@"dylv.coversheet.fadeIn"];
+    [view.layer addAnimation:fade forKey:@"com.jiboteng.jiboyetai.coversheet.fadeIn"];
 }
 
 static void LGCoverSheetRegisterWallpaperController(UIViewController *controller) {
@@ -1038,7 +1038,7 @@ static void LGCoverSheetSyncPanel(UIView *panel) {
         glass.alpha = 1.0;
         if (beginDismissalFadeIn) {
             [glass.layer removeAnimationForKey:
-                @"dylv.coversheet.dismissalFadeIn"];
+                @"com.jiboteng.jiboyetai.coversheet.dismissalFadeIn"];
             CABasicAnimation *fadeIn =
                 [CABasicAnimation animationWithKeyPath:@"opacity"];
             fadeIn.fromValue = @0.0;
@@ -1047,7 +1047,7 @@ static void LGCoverSheetSyncPanel(UIView *panel) {
             fadeIn.timingFunction = [CAMediaTimingFunction
                 functionWithName:kCAMediaTimingFunctionEaseOut];
             [glass.layer addAnimation:fadeIn
-                               forKey:@"dylv.coversheet.dismissalFadeIn"];
+                               forKey:@"com.jiboteng.jiboyetai.coversheet.dismissalFadeIn"];
         }
 
         glass.hidden = NO;

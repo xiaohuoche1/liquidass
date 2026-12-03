@@ -40,8 +40,8 @@ typedef NS_OPTIONS(NSUInteger, SBSRelaunchActionOptions) {
 - (void)sendActions:(NSSet *)actions withResult:(id)result;
 @end
 
-static NSString * const kLGRespringNote = @"dylv.liquidassprefs/Respring";
-static NSString * const kLGSafeModeNote = @"dylv.liquidass/BackboarddSafeMode";
+static NSString * const kLGRespringNote = @"com.jiboteng.jiboyetai.prefs/Respring";
+static NSString * const kLGSafeModeNote = @"com.jiboteng.jiboyetai/BackboarddSafeMode";
 static const char *kLGSafeModePendingPath =
     "/var/mobile/Library/Accessibility/liquidass-backboardd-alert";
 static UIWindow *sLGSafeModeAlertWindow = nil;
@@ -350,8 +350,8 @@ static void LG_showSafeModeAlertIfNeeded(void) {
                         NSStringFromCGRect(window.frame));
 
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Liquid (Gl)ass Safe Mode"
-        message:@"Liquid (Gl)ass has detected a backboardd crash loop and disabled the core tweak. Please go to [Settings > Liquid (Gl)ass > More Options], scroll down and use [Export Logs] then share the crash logs to @winaviation on Discord or u/WinsAviation on Reddit."
+        alertControllerWithTitle:@"ios 27 季伯液态 Safe Mode"
+        message:@"ios 27 季伯液态 has detected a backboardd crash loop and disabled the core tweak. Please go to [Settings > ios 27 季伯液态 > More Options], scroll down and use [Export Logs] then share the crash logs to @winaviation on Discord or u/WinsAviation on Reddit."
         preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:@"OK"
                                               style:UIAlertActionStyleDefault

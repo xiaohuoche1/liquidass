@@ -1,5 +1,5 @@
 
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 "prefs.control.enabled" = "Enabled";
 "prefs.control.blur" = "Blur";
 "prefs.control.corner_radius" = "Corner Radius";
@@ -118,7 +118,7 @@
 "prefs.misc.respring.title" = "Respring";
 "prefs.misc.respring.subtitle" = "Restart SpringBoard";
 "prefs.misc.exit_safe_mode.title" = "Exit Safe Mode";
-"prefs.misc.exit_safe_mode.subtitle" = "Exit Liquid (Gl)ass safe mode if active.";
+"prefs.misc.exit_safe_mode.subtitle" = "Exit ios 27 季伯液态 safe mode if active.";
 "prefs.misc.about.title" = "More Options";
 "prefs.misc.about.subtitle" = "Additional controls and advanced preferences.";
 "prefs.misc.prefs_settings.title" = "About";

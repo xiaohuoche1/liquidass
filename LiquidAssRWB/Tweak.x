@@ -356,7 +356,7 @@ static BOOL ShouldHandleWidget(NSString *bundleIdentifier) {
     CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
                                     NULL,
                                     RWBReloadPrefsCallback,
-                                    CFSTR("dylv.liquidassprefs/Reload"),
+                                    CFSTR("com.jiboteng.jiboyetai.prefs/Reload"),
                                     NULL,
                                     CFNotificationSuspensionBehaviorCoalesce);
 

@@ -29,7 +29,7 @@ static void LGEnsurePendingPreferencesInitialized(void) {
 static void LGEnsurePreferencesWriteQueueInitialized(void) {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        sLGPrefsWriteQueue = dispatch_queue_create("dylv.liquidass.prefswrite", DISPATCH_QUEUE_SERIAL);
+        sLGPrefsWriteQueue = dispatch_queue_create("com.jiboteng.jiboyetai.prefswrite", DISPATCH_QUEUE_SERIAL);
     });
 }
 
@@ -1042,7 +1042,7 @@ NSString *LGExportPreferencesJSONString(void) {
 BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
     if (!jsonString.length) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:1
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_empty")}];
         }
@@ -1052,7 +1052,7 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
     NSData *data = [jsonString dataUsingEncoding:NSUTF8StringEncoding];
     if (!data) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:2
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_invalid")}];
         }
@@ -1062,7 +1062,7 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
     NSDictionary *payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     if (![payload isKindOfClass:[NSDictionary class]]) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:3
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_invalid")}];
         }
@@ -1076,7 +1076,7 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
         ![version isKindOfClass:[NSString class]] ||
         ![version isEqualToString:@"1"]) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:6
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_invalid")}];
         }
@@ -1086,7 +1086,7 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
     NSDictionary *preferences = payload[@"preferences"];
     if (![preferences isKindOfClass:[NSDictionary class]]) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:4
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_invalid")}];
         }
@@ -1117,7 +1117,7 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error) {
 
     if (importedCount == 0) {
         if (error) {
-            *error = [NSError errorWithDomain:@"love.litten.liquidass.prefs"
+            *error = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.prefs"
                                          code:5
                                      userInfo:@{NSLocalizedDescriptionKey: LGLocalized(@"prefs.import_prefs.error_empty")}];
         }

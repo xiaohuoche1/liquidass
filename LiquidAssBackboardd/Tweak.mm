@@ -35,7 +35,7 @@
 #define LG_GAUSSIAN_IDENTITY_STATE_PATH "/var/mobile/Library/Accessibility/liquidass-gaussian-identity-state.bin"
 
 static CFStringRef const kLGSafeModeNotification =
-    CFSTR("dylv.liquidass/BackboarddSafeMode");
+    CFSTR("com.jiboteng.jiboyetai/BackboarddSafeMode");
 
 static void lgClearAccessibilityFiles(void) {
     const char *directoryPath = "/var/mobile/Library/Accessibility";
@@ -271,7 +271,7 @@ static void *logResolveResult(const char *label, void *resolved) {
 }
 
 // must match the springboard filter type
-static const char *kCustomFilterTypeName = "dylv.liquidglass.refraction";
+static const char *kCustomFilterTypeName = "com.jiboteng.jiboyetai.glass.refraction";
 
 // resolved from quartzcore at startup
 static ptrdiff_t g_cmdBufOffset = -1;
@@ -1197,13 +1197,13 @@ static NSString *lgPrefsPath(void) {
     static NSString *cached = nil;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        cached = jbroot(@"/var/mobile/Library/Preferences/dylv.liquidassprefs.plist");
+        cached = jbroot(@"/var/mobile/Library/Preferences/com.jiboteng.jiboyetai.prefs.plist");
     });
     return cached;
 }
-static NSString * const kLGPrefsReloadNote = @"dylv.liquidassprefs/Reload";
+static NSString * const kLGPrefsReloadNote = @"com.jiboteng.jiboyetai.prefs/Reload";
 static CFStringRef const kLGParametersReloadedNote =
-    CFSTR("dylv.liquidglass/ParametersReloaded");
+    CFSTR("com.jiboteng.jiboyetai.glass/ParametersReloaded");
 
 static bool lgDecodeTintColor(NSString *hex, simd_float4 *out);
 

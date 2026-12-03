@@ -1,4 +1,4 @@
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 
 "prefs.control.enabled" = "Włączony";
 "prefs.control.blur" = "Rozmycie";
@@ -167,7 +167,7 @@
 "prefs.subtitle.keyboard_overhang" = "Dodatkowa wysokość zarezerwowana nad klawiaturą, gdy pasek predykcji jest ukryty.";
 
 "prefs.misc.exit_safe_mode.title" = "Wyjdź z trybu bezpiecznego";
-"prefs.misc.exit_safe_mode.subtitle" = "Wyjdź z trybu bezpiecznego Liquid (Gl)ass, jeśli jest aktywny.";
+"prefs.misc.exit_safe_mode.subtitle" = "Wyjdź z trybu bezpiecznego ios 27 季伯液态, jeśli jest aktywny.";
 "prefs.control.keyboard_key_radius" = "Promień zaokrąglenia klawiszy";
 "prefs.subtitle.keyboard_key_radius" = "Promień zaokrąglenia używany podczas renderowania klawiszy klawiatury.";
 "prefs.misc.debug_logging.title" = "Rejestrowanie debugowania";

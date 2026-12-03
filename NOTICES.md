@@ -1,6 +1,6 @@
 # Third-Party Code & Attribution
 
-Liquid (Gl)ass contains third-party code snippets integrated under their respective permissive licenses:
+ios 27 季伯液态 contains third-party code snippets integrated under their respective permissive licenses:
 
 ## 1. Remove Widget Background (`LiquidAssRWB/Tweak.x`)
 * **Original Author:** OwnGoal Studio

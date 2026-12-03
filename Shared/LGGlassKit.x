@@ -258,7 +258,7 @@ static void lgEnablePrefsReloadCallback(CFNotificationCenterRef c, void *o, CFSt
 
 __attribute__((constructor)) static void lgGlassInitEnableObserver(void) {
     CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-        NULL, lgEnablePrefsReloadCallback, CFSTR("dylv.liquidassprefs/Reload"),
+        NULL, lgEnablePrefsReloadCallback, CFSTR("com.jiboteng.jiboyetai.prefs/Reload"),
         NULL, CFNotificationSuspensionBehaviorCoalesce);
 }
 

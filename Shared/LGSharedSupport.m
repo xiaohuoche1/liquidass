@@ -47,11 +47,11 @@ __attribute__((weak)) int __isOSVersionAtLeast(int major, int minor, int patch) 
     return version.patchVersion >= patch;
 }
 
-NSString * const LGPrefsDomain = @"dylv.liquidassprefs";
-CFStringRef const LGPrefsChangedNotification = CFSTR("dylv.liquidassprefs/Reload");
-CFStringRef const LGPrefsRespringNotification = CFSTR("dylv.liquidassprefs/Respring");
-const char * const LGPrefsChangedNotificationCString = "dylv.liquidassprefs/Reload";
-const char * const LGPrefsRespringNotificationCString = "dylv.liquidassprefs/Respring";
+NSString * const LGPrefsDomain = @"com.jiboteng.jiboyetai.prefs";
+CFStringRef const LGPrefsChangedNotification = CFSTR("com.jiboteng.jiboyetai.prefs/Reload");
+CFStringRef const LGPrefsRespringNotification = CFSTR("com.jiboteng.jiboyetai.prefs/Respring");
+const char * const LGPrefsChangedNotificationCString = "com.jiboteng.jiboyetai.prefs/Reload";
+const char * const LGPrefsRespringNotificationCString = "com.jiboteng.jiboyetai.prefs/Respring";
 const CGFloat LGKeyboardDefaultCornerRadius = 28.0;
 const CGFloat LGKeyboardDefaultOverhang = 20.0;
 const CGFloat LGKeyboardDefaultKeyRadius = 10.0;
@@ -73,7 +73,7 @@ NSString * const LGAppLibrarySidebarMarkerClassName = @"_SBHLibraryFrozenSafeAre
 NSString * const LGTintOverrideSystem = @"system";
 NSString * const LGTintOverrideLight = @"light";
 NSString * const LGTintOverrideDark = @"dark";
-static NSString * const LGPrefsDidReloadInProcessNotification = @"dylv.liquidassprefs.InProcessReload";
+static NSString * const LGPrefsDidReloadInProcessNotification = @"com.jiboteng.jiboyetai.prefs.InProcessReload";
 
 static NSDictionary<NSString *, id> *sLGCachedPreferences = nil;
 static os_unfair_lock sLGPrefsLock = OS_UNFAIR_LOCK_INIT;
@@ -131,7 +131,7 @@ static void LGAppendLogLine(NSString *line) {
 
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        sLGLogQueue = dispatch_queue_create("dylv.liquidass.logfile", DISPATCH_QUEUE_SERIAL);
+        sLGLogQueue = dispatch_queue_create("com.jiboteng.jiboyetai.logfile", DISPATCH_QUEUE_SERIAL);
         atexit(LGCloseLogHandleAtExit);
     });
 
@@ -169,7 +169,7 @@ static void LGAppendLogLine(NSString *line) {
                 [sLGLogHandle seekToEndOfFile];
                 [sLGLogHandle writeData:data];
             } @catch (NSException *exception) {
-                handleError = [NSError errorWithDomain:@"dylv.liquidass.logfile"
+                handleError = [NSError errorWithDomain:@"com.jiboteng.jiboyetai.logfile"
                                                   code:1
                                               userInfo:@{NSLocalizedDescriptionKey: exception.reason ?: @"NSFileHandle exception"}];
             }

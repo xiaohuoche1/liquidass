@@ -1,4 +1,4 @@
-"prefs.app_name" = "Liquid (Gl)ass";
+"prefs.app_name" = "ios 27 季伯液态";
 
 "prefs.control.enabled" = "Bật";
 "prefs.control.blur" = "Độ mờ";
@@ -173,7 +173,7 @@
 "prefs.misc.debug_logging.subtitle" = "Writes verbose diagnostics to liquidglass.log. Leave off unless you are troubleshooting.";
 
 "prefs.misc.exit_safe_mode.title" = "Exit Safe Mode";
-"prefs.misc.exit_safe_mode.subtitle" = "Exit Liquid (Gl)ass safe mode if active.";
+"prefs.misc.exit_safe_mode.subtitle" = "Exit ios 27 季伯液态 safe mode if active.";
 "prefs.control.keyboard_key_radius" = "Key Corner Radius";
 "prefs.subtitle.keyboard_key_radius" = "Corner radius used when rendering keyboard keys.";
 "prefs.misc.export_logs.title" = "Export Logs";
