@@ -62,17 +62,16 @@ static void LGUpdateLiquidAssEntryFooter(UITableViewCell *cell) {
     }
     if (!footer) {
         footer = [[UILabel alloc] initWithFrame:CGRectZero];
-        footer.text = @"季伯腾";
         footer.font = [UIFont systemFontOfSize:10.0 weight:UIFontWeightRegular];
         footer.textColor = UIColor.tertiaryLabelColor;
         footer.textAlignment = NSTextAlignmentRight;
         footer.userInteractionEnabled = NO;
         footer.accessibilityElementsHidden = YES;
+        footer.hidden = YES;
         [cell.contentView addSubview:footer];
         objc_setAssociatedObject(cell, kLGLiquidAssEntryFooterKey, footer,
                                  OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    footer.hidden = NO;
     [cell.contentView bringSubviewToFront:footer];
     CGFloat width = MIN(120.0, CGRectGetWidth(cell.contentView.bounds) * 0.42);
     footer.frame = CGRectMake(CGRectGetWidth(cell.contentView.bounds) - width - 8.0,

@@ -350,15 +350,15 @@ static void LG_showSafeModeAlertIfNeeded(void) {
                         NSStringFromCGRect(window.frame));
 
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"ios 27 季伯液态 Safe Mode"
-        message:@"ios 27 季伯液态 has detected a backboardd crash loop and disabled the core tweak. Please go to [Settings > ios 27 季伯液态 > More Options], scroll down and use [Export Logs] then share the crash logs to @winaviation on Discord or u/WinsAviation on Reddit."
+        alertControllerWithTitle:@"ios 27 季伯液态 · 安全模式"
+        message:@"检测到 backboardd 连续崩溃，核心注入已自动停用。\n\n请前往「设置 > ios 27 季伯液态 > 更多选项」，下拉找到「导出日志」，把崩溃日志发给作者排查。"
         preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK"
+    [alert addAction:[UIAlertAction actionWithTitle:@"好"
                                               style:UIAlertActionStyleDefault
                                             handler:^(__unused UIAlertAction *action) {
         LG_closeSafeModeAlert();
     }]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Exit Safe Mode"
+    [alert addAction:[UIAlertAction actionWithTitle:@"退出安全模式"
                                               style:UIAlertActionStyleDestructive
                                             handler:^(__unused UIAlertAction *action) {
         LGClearBackboardSafeMode();

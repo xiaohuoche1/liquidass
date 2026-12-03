@@ -1318,7 +1318,7 @@ UIView *LGMakeDonationRow(UIViewController *controller,
         (void)action;
         if (!address.length) return;
         UIPasteboard.generalPasteboard.string = address;
-        LGPresentInfoSheet(weakController, @"Copied", @"Wallet address copied to clipboard.");
+        LGPresentInfoSheet(weakController, @"已复制", @"钱包地址已复制到剪贴板。");
     }] forControlEvents:UIControlEventTouchUpInside];
 
     UIView *body = [[UIView alloc] initWithFrame:CGRectZero];
@@ -1407,8 +1407,8 @@ UIView *LGMakeDonationCard(UIViewController *controller) {
     headerStack.spacing = 3.0;
     headerStack.translatesAutoresizingMaskIntoConstraints = NO;
     [header addSubview:headerStack];
-    [headerStack addArrangedSubview:LGMakeAboutMarkdownLabel(@"Donate", [UIFont systemFontOfSize:20.0 weight:UIFontWeightBold], UIColor.labelColor)];
-    [headerStack addArrangedSubview:LGMakeAboutMarkdownLabel(@"Crypto only for now. Tap a row to copy the address.", [UIFont systemFontOfSize:13.0 weight:UIFontWeightMedium], UIColor.secondaryLabelColor)];
+    [headerStack addArrangedSubview:LGMakeAboutMarkdownLabel(@"赞助", [UIFont systemFontOfSize:20.0 weight:UIFontWeightBold], UIColor.labelColor)];
+    [headerStack addArrangedSubview:LGMakeAboutMarkdownLabel(@"目前仅支持加密货币，点按任意一行即可复制地址。", [UIFont systemFontOfSize:13.0 weight:UIFontWeightMedium], UIColor.secondaryLabelColor)];
     [stack addArrangedSubview:header];
 
     NSArray<NSDictionary *> *methods = @[
@@ -1494,7 +1494,7 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
             LGAppendAboutMarkdownLine(line, markdownStack);
         }
     } else {
-        [markdownStack addArrangedSubview:LGMakeAboutMarkdownLabel([NSString stringWithFormat:@"No changelog found for %@.", packageVersion], [UIFont systemFontOfSize:15.0 weight:UIFontWeightRegular], UIColor.secondaryLabelColor)];
+        [markdownStack addArrangedSubview:LGMakeAboutMarkdownLabel([NSString stringWithFormat:@"未找到 %@ 的更新日志。", packageVersion], [UIFont systemFontOfSize:15.0 weight:UIFontWeightRegular], UIColor.secondaryLabelColor)];
     }
 
     UIView *donationCard = LGMakeDonationCard(controller);
@@ -1553,7 +1553,7 @@ void LGPresentThirdPartyRWBEditor(UIViewController *controller) {
 static void LGPresentAppList(UIViewController *controller, NSString *key,
                              NSString *title, NSArray<NSString *> *defaults) {
 #if TARGET_OS_SIMULATOR
-    LGPresentInfoSheet(controller, title, @"app selection is unavailable in the simulator");
+    LGPresentInfoSheet(controller, title, @"模拟器中无法选择 App");
     return;
 #else
     PSSpecifier *specifier = [PSSpecifier preferenceSpecifierNamed:title

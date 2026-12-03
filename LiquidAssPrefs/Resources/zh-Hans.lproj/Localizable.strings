@@ -197,5 +197,5 @@
 "prefs.subtitle.date_format" = "使用 Unicode 日期格式语法，例如 EEE MMM d。";
 
 /* TODO: Translate synced English fallback strings. */
-"prefs.control.clock_fps_limit" = "FPS Limit";
-"prefs.subtitle.clock_fps_limit" = "Limits clock animation updates.";
+"prefs.control.clock_fps_limit" = "帧率上限";
+"prefs.subtitle.clock_fps_limit" = "限制时钟动画的刷新频率。";
