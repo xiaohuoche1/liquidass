@@ -40,14 +40,12 @@
     UIButton *safeModeButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.exit_safe_mode.title") subtitle:LGLocalized(@"prefs.misc.exit_safe_mode.subtitle") color:[UIColor systemRedColor] symbolName:@"exclamationmark.circle.fill" action:@selector(handleExitSafeModePressed)];
     self.lg_safeModeButton = safeModeButton;
     UIButton *aboutButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSettings) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSettings) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSettings) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSettings) action:@selector(openPrefsSettings)];
-    UIButton *supportButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.support.title") subtitle:LGLocalized(@"prefs.misc.support.subtitle") color:[UIColor colorWithRed:0.345 green:0.396 blue:0.949 alpha:1.0] image:[self discordIcon] action:@selector(handleSupportPressed)];
     self.lg_menuButtons = @[surfacesButton];
     [self.lg_stackView addArrangedSubview:mainSection];
     [self.lg_stackView addArrangedSubview:[self globalToggleCard]];
     [self.lg_stackView addArrangedSubview:[self groupedRootNavPanelForButtons:@[surfacesButton]]];
     [self.lg_stackView addArrangedSubview:miscSection];
     [self.lg_stackView addArrangedSubview:[self groupedRootNavPanelForButtons:@[moreOptionsButton, respringButton, safeModeButton, aboutButton]]];
-    [self.lg_stackView addArrangedSubview:[self groupedRootNavPanelForButtons:@[supportButton]]];
     [self updateMenuAvailability];
     [self updateSafeModeAvailability];
 }
@@ -501,19 +499,6 @@
     return button;
 }
 
-- (UIImage *)discordIcon {
-    SEL selector = NSSelectorFromString(@"_applicationIconImageForBundleIdentifier:format:scale:");
-    UIApplication *application = UIApplication.sharedApplication;
-    UIImage *icon = [application respondsToSelector:selector]
-        ? ((UIImage *(*)(id, SEL, NSString *, NSInteger, CGFloat))objc_msgSend)(
-              application, selector, @"com.hammerandchisel.discord", 2,
-              UIScreen.mainScreen.scale)
-        : nil;
-    NSBundle *bundle = [NSBundle bundleForClass:self.class];
-    return icon ?: [UIImage imageNamed:@"discord" inBundle:bundle
-                 compatibleWithTraitCollection:nil];
-}
-
 - (void)pushSurfaceWithIdentifier:(NSString *)identifier {
     LGPSurfaceController *controller = [[LGPSurfaceController alloc] initWithTitle:LGPrefsSurfaceTitle(identifier)
                                                                           subtitle:LGPrefsSurfaceSubtitle(identifier)
@@ -552,11 +537,6 @@
     }
     LGClearBackboardSafeMode();
     notify_post(LGPrefsRespringNotificationCString);
-}
-
-- (void)handleSupportPressed {
-    NSURL *url = [NSURL URLWithString:@"https://discord.gg/YWp5DVb4kC"];
-    [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
 }
 
 - (void)handleLaterPressed {
