@@ -87,7 +87,7 @@ static NSBundle *LGActiveLocalizationBundle(void) {
 
 static NSString *LGDisplayNameForLanguageCode(NSString *languageCode) {
     if (!languageCode.length) return @"";
-    if ([languageCode isEqualToString:@"en"]) return @"English";
+    if ([languageCode isEqualToString:@"en"]) return @"简体中文";
     if ([languageCode isEqualToString:@"he"] || [languageCode isEqualToString:@"iw"]) {
         return @"עברית (Hebrew)";
     }
@@ -110,7 +110,7 @@ static NSArray<NSDictionary *> *LGAvailableLanguageChoices(void) {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSBundle *baseBundle = [NSBundle bundleForClass:[LGPRootListController class]];
-        NSMutableOrderedSet<NSString *> *codes = [NSMutableOrderedSet orderedSetWithObject:@"en"];
+        NSMutableOrderedSet<NSString *> *codes = [NSMutableOrderedSet orderedSet];
 
         // 1. Direct filesystem scan of bundle directory
         NSString *bundlePath = baseBundle.bundlePath;
