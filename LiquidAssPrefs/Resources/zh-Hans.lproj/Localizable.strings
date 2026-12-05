@@ -104,6 +104,8 @@
 "prefs.dof.roothide" = "隐根";
 "prefs.dof.rootful" = "有根";
 "prefs.footer.version" = "版本";
+"prefs.footer.credit" = "感谢 winaviation-tweaks 提供原创工程";
+"prefs.about.credit" = "感谢 winaviation-tweaks 提供原创工程与思路。";
 "prefs.surface.homescreen.title" = "主屏幕";
 "prefs.surface.homescreen.subtitle" = "与主屏幕表面相关的玻璃控制项。";
 "prefs.surface.lockscreen.title" = "锁屏";

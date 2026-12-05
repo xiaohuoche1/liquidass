@@ -1365,6 +1365,17 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
     [stack setCustomSpacing:18.0 afterView:subtitleLabel];
     [stack addArrangedSubview:markdownCard];
     [stack setCustomSpacing:12.0 afterView:markdownCard];
+
+    UILabel *creditLabel = LGMakeAboutMarkdownLabel(LGLocalized(@"prefs.about.credit"),
+                                                    [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular],
+                                                    UIColor.tertiaryLabelColor);
+    creditLabel.textAlignment = NSTextAlignmentCenter;
+    creditLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [stack addArrangedSubview:creditLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [creditLabel.leadingAnchor constraintEqualToAnchor:stack.leadingAnchor constant:18.0],
+        [creditLabel.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:-18.0],
+    ]];
     [NSLayoutConstraint activateConstraints:@[
         [stack.topAnchor constraintEqualToAnchor:container.topAnchor constant:8.0],
         [stack.leadingAnchor constraintEqualToAnchor:container.leadingAnchor],

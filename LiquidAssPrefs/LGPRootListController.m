@@ -431,9 +431,10 @@ static NSString *LGPPackageSchemeText(void) {
 - (UIView *)versionFooterRow {
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
     NSString *version = LG_PACKAGE_VERSION.length ? LG_PACKAGE_VERSION : @"";
-    label.text = [NSString stringWithFormat:@"%@ %@ · %@ · %@",
+    label.text = [NSString stringWithFormat:@"%@ %@ · %@ · %@\n%@",
                   LGLocalized(@"prefs.footer.version"), version,
-                  LGLocalized(@"prefs.hero.pill.firmware"), LGPPackageSchemeText()];
+                  LGLocalized(@"prefs.hero.pill.firmware"), LGPPackageSchemeText(),
+                  LGLocalized(@"prefs.footer.credit")];
     label.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
     label.textColor = [UIColor tertiaryLabelColor];
     label.textAlignment = NSTextAlignmentCenter;

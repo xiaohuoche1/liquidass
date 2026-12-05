@@ -95,6 +95,8 @@
 "prefs.dof.roothide" = "隱根";
 "prefs.dof.rootful" = "有根";
 "prefs.footer.version" = "版本";
+"prefs.footer.credit" = "感謝 winaviation-tweaks 提供原創工程";
+"prefs.about.credit" = "感謝 winaviation-tweaks 提供原創工程與思路。";
 "prefs.surface.homescreen.title" = "Homescreen";
 "prefs.surface.homescreen.subtitle" = "Glass controls for homescreen-related surfaces.";
 "prefs.surface.lockscreen.title" = "Lockscreen";
