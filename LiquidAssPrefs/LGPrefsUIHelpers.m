@@ -1372,6 +1372,17 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
     creditLabel.textAlignment = NSTextAlignmentCenter;
     creditLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [stack addArrangedSubview:creditLabel];
+
+    UILabel *disclaimerLabel = LGMakeAboutMarkdownLabel(LGLocalized(@"prefs.about.disclaimer"),
+                                                       [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular],
+                                                       UIColor.tertiaryLabelColor);
+    disclaimerLabel.textAlignment = NSTextAlignmentCenter;
+    disclaimerLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [stack addArrangedSubview:disclaimerLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [disclaimerLabel.leadingAnchor constraintEqualToAnchor:stack.leadingAnchor constant:18.0],
+        [disclaimerLabel.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:-18.0],
+    ]];
     [NSLayoutConstraint activateConstraints:@[
         [creditLabel.leadingAnchor constraintEqualToAnchor:stack.leadingAnchor constant:18.0],
         [creditLabel.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:-18.0],
