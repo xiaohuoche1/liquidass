@@ -9,6 +9,10 @@
 #import <objc/runtime.h>
 #import <notify.h>
 
+#ifndef LG_PACKAGE_VERSION
+#define LG_PACKAGE_VERSION @""
+#endif
+
 @interface LGPRootListController () <UIScrollViewDelegate>
 @property (nonatomic, strong) UIScrollView *lg_scrollView;
 @property (nonatomic, strong) UIStackView *lg_stackView;
@@ -18,6 +22,31 @@
 @property (nonatomic, strong) UISwitch *lg_globalToggle;
 @property (nonatomic, strong) UIButton *lg_safeModeButton;
 @property (nonatomic, assign) CFTimeInterval lg_lastFloatingGlassScrollRefreshTime;
+@end
+
+/// 顶部卡片的液态渐变底（用 CAGradientLayer 作 layerClass，尺寸随卡片自动跟随）
+@interface LGPHeroGradientView : UIView
+@end
+
+@implementation LGPHeroGradientView
++ (Class)layerClass {
+    return [CAGradientLayer class];
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        CAGradientLayer *gradient = (CAGradientLayer *)self.layer;
+        gradient.colors = @[
+            (id)[LGColorFromRGBAHex(@"#4C7DF8") CGColor],
+            (id)[LGColorFromRGBAHex(@"#6E63F6") CGColor],
+            (id)[LGColorFromRGBAHex(@"#A45AEF") CGColor],
+        ];
+        gradient.locations = @[@0.0, @0.46, @1.0];
+        gradient.startPoint = CGPointMake(0.0, 0.0);
+        gradient.endPoint = CGPointMake(1.0, 1.0);
+    }
+    return self;
+}
 @end
 
 @implementation LGPRootListController
@@ -301,42 +330,144 @@
     LGApplyNavigationBarAppearance(self.navigationItem);
 }
 
+/// 顶部液态玻璃渐变卡的小胶囊（版本 / 固件 / 打包方式）
+static UIView *LGPHeroPillView(NSString *text) {
+    UIView *pill = [[UIView alloc] initWithFrame:CGRectZero];
+    pill.translatesAutoresizingMaskIntoConstraints = NO;
+    pill.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.20];
+    pill.layer.cornerRadius = 11.0;
+    pill.layer.cornerCurve = kCACornerCurveContinuous;
+    pill.layer.borderWidth = 0.5;
+    pill.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.30].CGColor;
+
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
+    label.text = text;
+    label.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightSemibold];
+    label.textColor = UIColor.whiteColor;
+    label.adjustsFontSizeToFitWidth = YES;
+    label.minimumScaleFactor = 0.7;
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    [pill addSubview:label];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [label.topAnchor constraintEqualToAnchor:pill.topAnchor constant:4.5],
+        [label.bottomAnchor constraintEqualToAnchor:pill.bottomAnchor constant:-4.5],
+        [label.leadingAnchor constraintEqualToAnchor:pill.leadingAnchor constant:9.0],
+        [label.trailingAnchor constraintEqualToAnchor:pill.trailingAnchor constant:-9.0],
+    ]];
+    [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [pill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    return pill;
+}
+
+/// 打包方式（无根 / 隐根 / 有根），由 Makefile 的 THEOS_PACKAGE_SCHEME 决定
+static NSString *LGPHeroSchemeText(void) {
+#if defined(LG_SCHEME_ROOTHIDE)
+    return LGLocalized(@"prefs.hero.pill.dof.roothide");
+#elif defined(LG_SCHEME_ROOTLESS)
+    return LGLocalized(@"prefs.hero.pill.dof.rootless");
+#else
+    return LGLocalized(@"prefs.hero.pill.dof.rootful");
+#endif
+}
+
 - (UIView *)heroCard {
-    UIView *card = [[UIView alloc] initWithFrame:CGRectZero];
-    card.backgroundColor = UIColor.clearColor;
+    UIView *card = [[LGPHeroGradientView alloc] initWithFrame:CGRectZero];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    card.layer.cornerRadius = 26.0;
+    card.layer.cornerCurve = kCACornerCurveContinuous;
+    card.layer.masksToBounds = YES;
+    card.layer.borderWidth = 0.8;
+    card.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.26].CGColor;
+
+    // 左上角玻璃质感的插件图标
+    UIView *iconBox = [[UIView alloc] initWithFrame:CGRectZero];
+    iconBox.translatesAutoresizingMaskIntoConstraints = NO;
+    iconBox.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.22];
+    iconBox.layer.cornerRadius = 13.0;
+    iconBox.layer.cornerCurve = kCACornerCurveContinuous;
+    iconBox.layer.borderWidth = 0.5;
+    iconBox.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.45].CGColor;
+
+    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
+    NSString *iconPath = [bundle pathForResource:@"icon@3x" ofType:@"png"];
+    if (!iconPath.length) iconPath = [bundle pathForResource:@"icon" ofType:@"png"];
+    UIImage *iconImage = iconPath.length ? [UIImage imageWithContentsOfFile:iconPath] : nil;
+    UIImageView *iconView = [[UIImageView alloc] initWithImage:iconImage];
+    iconView.contentMode = UIViewContentModeScaleAspectFill;
+    iconView.layer.cornerRadius = 10.0;
+    iconView.layer.cornerCurve = kCACornerCurveContinuous;
+    iconView.layer.masksToBounds = YES;
+    iconView.translatesAutoresizingMaskIntoConstraints = NO;
+    [iconBox addSubview:iconView];
 
     UILabel *eyebrow = [[UILabel alloc] initWithFrame:CGRectZero];
     eyebrow.text = LGLocalized(@"prefs.hero.eyebrow");
     eyebrow.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
-    eyebrow.textColor = [UIColor secondaryLabelColor];
+    eyebrow.textColor = [UIColor colorWithWhite:1.0 alpha:0.82];
+    eyebrow.numberOfLines = 0;
     eyebrow.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UIStackView *topRow = [[UIStackView alloc] initWithArrangedSubviews:@[iconBox, eyebrow]];
+    topRow.axis = UILayoutConstraintAxisHorizontal;
+    topRow.alignment = UIStackViewAlignmentCenter;
+    topRow.spacing = 11.0;
+    topRow.translatesAutoresizingMaskIntoConstraints = NO;
 
     UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     titleLabel.text = LGPrefsAppName();
-    titleLabel.font = [UIFont systemFontOfSize:34.0 weight:UIFontWeightBlack];
+    titleLabel.font = [UIFont systemFontOfSize:31.0 weight:UIFontWeightBlack];
+    titleLabel.textColor = UIColor.whiteColor;
+    titleLabel.adjustsFontSizeToFitWidth = YES;
+    titleLabel.minimumScaleFactor = 0.75;
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
     UILabel *subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     subtitleLabel.text = LGLocalized(@"prefs.hero.subtitle");
     subtitleLabel.numberOfLines = 0;
-    subtitleLabel.textColor = [UIColor secondaryLabelColor];
-    subtitleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightMedium];
+    subtitleLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.86];
+    subtitleLabel.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightMedium];
     subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
-    [card addSubview:eyebrow];
-    [card addSubview:titleLabel];
-    [card addSubview:subtitleLabel];
+    NSString *compiledVersion = LG_PACKAGE_VERSION.length ? LG_PACKAGE_VERSION : @"";
+    NSString *versionString = compiledVersion.length ? [@"v" stringByAppendingString:compiledVersion] : nil;
+    NSMutableArray *pillItems = [NSMutableArray array];
+    if (versionString.length) [pillItems addObject:LGPHeroPillView(versionString)];
+    [pillItems addObject:LGPHeroPillView(LGLocalized(@"prefs.hero.pill.firmware"))];
+    [pillItems addObject:LGPHeroPillView(LGPHeroSchemeText())];
+
+    UIStackView *pillRow = [[UIStackView alloc] initWithArrangedSubviews:pillItems];
+    pillRow.axis = UILayoutConstraintAxisHorizontal;
+    pillRow.alignment = UIStackViewAlignmentCenter;
+    pillRow.spacing = 7.0;
+    pillRow.translatesAutoresizingMaskIntoConstraints = NO;
+
+    for (UIView *subview in @[topRow, titleLabel, subtitleLabel, pillRow]) [card addSubview:subview];
+
     [NSLayoutConstraint activateConstraints:@[
-        [eyebrow.topAnchor constraintEqualToAnchor:card.topAnchor constant:22.0],
-        [eyebrow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
-        [eyebrow.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
-        [titleLabel.topAnchor constraintEqualToAnchor:eyebrow.bottomAnchor constant:10.0],
+        [iconBox.widthAnchor constraintEqualToConstant:44.0],
+        [iconBox.heightAnchor constraintEqualToConstant:44.0],
+        [iconView.centerXAnchor constraintEqualToAnchor:iconBox.centerXAnchor],
+        [iconView.centerYAnchor constraintEqualToAnchor:iconBox.centerYAnchor],
+        [iconView.widthAnchor constraintEqualToConstant:36.0],
+        [iconView.heightAnchor constraintEqualToConstant:36.0],
+
+        [topRow.topAnchor constraintEqualToAnchor:card.topAnchor constant:18.0],
+        [topRow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
+        [topRow.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
+
+        [titleLabel.topAnchor constraintEqualToAnchor:topRow.bottomAnchor constant:14.0],
         [titleLabel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
         [titleLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
-        [subtitleLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:12.0],
+
+        [subtitleLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:7.0],
         [subtitleLabel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
         [subtitleLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
-        [subtitleLabel.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-22.0],
+
+        [pillRow.topAnchor constraintEqualToAnchor:subtitleLabel.bottomAnchor constant:15.0],
+        [pillRow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
+        [pillRow.trailingAnchor constraintLessThanOrEqualToAnchor:card.trailingAnchor constant:-20.0],
+        [pillRow.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-16.0],
     ]];
     return card;
 }

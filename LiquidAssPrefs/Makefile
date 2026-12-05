@@ -19,9 +19,12 @@ LiquidAssPrefs_PRIVATE_FRAMEWORKS = Preferences
 	LiquidAssPrefs_FRAMEWORKS += MobileCoreServices
 endif
 ifeq ($(THEOS_PACKAGE_SCHEME),roothide)
+LiquidAssPrefs_CFLAGS += -DLG_SCHEME_ROOTHIDE=1
 LiquidAssPrefs_CFLAGS += -F$(THEOS)/lib/iphone/rootless
 LiquidAssPrefs_LDFLAGS += -F$(THEOS)/lib/iphone/rootless -Wl,-rpath,@loader_path/../../Frameworks
 LiquidAssPrefs_LIBRARIES += roothide
+else ifeq ($(THEOS_PACKAGE_SCHEME),rootless)
+LiquidAssPrefs_CFLAGS += -DLG_SCHEME_ROOTLESS=1
 endif
 LiquidAssPrefs_RESOURCE_FILES = ../changelogs
 

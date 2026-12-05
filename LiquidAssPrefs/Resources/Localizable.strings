@@ -99,6 +99,10 @@
 
 "prefs.hero.eyebrow" = "没有比这更液态了……";
 "prefs.hero.subtitle" = "史上最“液态”的插件。";
+"prefs.hero.pill.firmware" = "iOS 15 – 17.3.1";
+"prefs.hero.pill.dof.rootless" = "无根";
+"prefs.hero.pill.dof.roothide" = "隐根";
+"prefs.hero.pill.dof.rootful" = "有根";
 "prefs.surface.homescreen.title" = "主屏幕";
 "prefs.surface.homescreen.subtitle" = "与主屏幕表面相关的玻璃控制项。";
 "prefs.surface.lockscreen.title" = "锁屏";
