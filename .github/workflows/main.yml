@@ -68,11 +68,12 @@ jobs:
       - name: download sdks
         if: steps.cache-sdks.outputs.cache-hit != 'true'
         run: |
-          curl -LO https://github.com/theos/sdks/archive/master.zip
-          unzip -q master.zip
-          mkdir -p theos/sdks
-          mv sdks-master/*.sdk theos/sdks/
-          rm -rf master.zip sdks-master
+          # 直接用 git clone，避免 macOS 自带 unzip 解 SDK 内符号链接时报
+          # "symlink error: Permission denied" 导致整个 job 退出
+          rm -rf theos/sdks
+          git clone --depth 1 https://github.com/theos/sdks.git theos/sdks
+          rm -rf theos/sdks/.git
+          ls theos/sdks | head -20
 
       - name: set THEOS env var
         run: echo "THEOS=$GITHUB_WORKSPACE/theos" >> $GITHUB_ENV
