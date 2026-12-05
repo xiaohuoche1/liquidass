@@ -1,5 +1,5 @@
 
-"prefs.app_name" = "ios 27 季伯液态";
+"prefs.app_name" = "季伯液态 ios 27";
 "prefs.control.enabled" = "Enabled";
 "prefs.control.blur" = "Blur";
 "prefs.control.corner_radius" = "Corner Radius";
@@ -96,6 +96,7 @@
 "prefs.dof.rootful" = "有根";
 "prefs.footer.version" = "版本";
 "prefs.footer.credit" = "感謝 winaviation-tweaks 提供原創工程";
+"prefs.footer.disclaimer" = "本人聲明：只漢化修改 UI";
 "prefs.about.credit" = "感謝 winaviation-tweaks 提供原創工程與思路。";
 "prefs.about.disclaimer" = "本人僅對原工程做漢化與 UI 修改，未改動核心功能邏輯；原工程版權與著作權歸 winaviation-tweaks 所有。";
 "prefs.surface.homescreen.title" = "Homescreen";
