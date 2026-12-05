@@ -8,15 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       scheme:
-        description: "scheme"
+        description: "打包方案"
         required: false
         default: "all"
         type: choice
         options:
           - all
           - rootless
-          - rootful
           - roothide
+          - rootful
 
 jobs:
   setup:
@@ -29,7 +29,7 @@ jobs:
         run: |
           SCHEME="${{ github.event.inputs.scheme }}"
           if [ -z "$SCHEME" ] || [ "$SCHEME" = "all" ]; then
-            echo 'matrix=["rootless","rootful","roothide"]' >> $GITHUB_OUTPUT
+            echo 'matrix=["rootless","roothide"]' >> $GITHUB_OUTPUT
           else
             echo "matrix=[\"$SCHEME\"]" >> $GITHUB_OUTPUT
           fi
@@ -43,7 +43,7 @@ jobs:
       fail-fast: false
 
     env:
-      DEVICE_TARGET: "iphone:clang:16.5:14.0"
+      DEVICE_TARGET: "iphone:clang:16.5:15.0"
 
     steps:
       - name: checkout
@@ -97,11 +97,24 @@ jobs:
             FINALPACKAGE=1 \
             $SCHEME_FLAG
 
+      - name: rename package (${{ matrix.scheme }})
+        run: |
+          VERSION="$(sed -n 's/^Version: //p' control | head -n 1)"
+          case "${{ matrix.scheme }}" in
+            rootless) SUFFIX="无根" ;;
+            roothide) SUFFIX="隐根" ;;
+            *) SUFFIX="有根" ;;
+          esac
+          mkdir -p out
+          DEB="$(ls packages/*.deb | head -n 1)"
+          cp "$DEB" "out/季伯液态-${VERSION}-${SUFFIX}.deb"
+          ls -la out
+
       - name: upload package (${{ matrix.scheme }})
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.scheme }}-package
-          path: packages/*.deb
+          path: out/*.deb
 
   release:
     needs: build
@@ -126,10 +139,10 @@ jobs:
           name: "Nightly"
           body: |
             This build was automatically generated from the latest commit on `main`.
-            
+
             **Commit SHA:** ${{ github.sha }}
             **Triggered by:** @${{ github.actor }}
-            
+
             > [!NOTE]
             > A nightly build is basically the next update partially done. Additionally, this build might have the old version number but the code itself should has the latest commit.
           prerelease: true
