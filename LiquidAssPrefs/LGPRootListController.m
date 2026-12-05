@@ -95,6 +95,7 @@
     LGRefreshCircularBackItem(self.navigationItem.rightBarButtonItem);
     [self applyNavigationBarStyle];
     LGInstallScrollableStack(self, 8.0, 12.0, &_lg_scrollView, &_lg_stackView);
+    self.lg_scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     self.lg_scrollView.delegate = self;
     LGInstallBottomRespringBar(self, &_lg_respringBar);
     [self reloadRootLocalizedContent];
@@ -104,6 +105,20 @@
                                                  name:kLGPrefsLanguageChangedNotification
                                                object:nil];
     [self updateRespringBarAnimated:NO];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    // 导航栏是透明的，内容需要自己让开状态栏 + 导航栏，否则头图会顶到状态栏下面
+    CGFloat navHeight = self.navigationController.navigationBar.frame.size.height;
+    if (navHeight <= 0.0) navHeight = 44.0;
+    CGFloat topInset = self.view.safeAreaInsets.top + navHeight + 4.0;
+    UIEdgeInsets inset = self.lg_scrollView.contentInset;
+    if (fabs(inset.top - topInset) > 0.5) {
+        inset.top = topInset;
+        self.lg_scrollView.contentInset = inset;
+        self.lg_scrollView.scrollIndicatorInsets = inset;
+    }
 }
 
 - (void)viewWillAppear:(BOOL)animated {

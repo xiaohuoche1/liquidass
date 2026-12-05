@@ -142,7 +142,7 @@
 "prefs.misc.respring.title" = "注销";
 "prefs.misc.respring.subtitle" = "注销";
 "prefs.misc.exit_safe_mode.title" = "退出安全模式";
-"prefs.misc.exit_safe_mode.subtitle" = "如处于安全模式，退出 ios 27 季伯液态 安全模式。";
+"prefs.misc.exit_safe_mode.subtitle" = "如处于安全模式，退出季伯液态 ios 27 的安全模式。";
 "prefs.misc.about.title" = "更多选项";
 "prefs.misc.about.subtitle" = "附加控制项和高级偏好设置。";
 "prefs.misc.prefs_settings.title" = "关于";
