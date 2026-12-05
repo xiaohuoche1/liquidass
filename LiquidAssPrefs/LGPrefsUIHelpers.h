@@ -30,6 +30,12 @@ void LGInstallScrollableStack(UIViewController *controller,
                               CGFloat stackSpacing,
                               UIScrollView *__strong *scrollViewOut,
                               UIStackView *__strong *stackViewOut);
+void LGInstallFullBleedScrollableStack(UIViewController *controller,
+                                       CGFloat topInset,
+                                       CGFloat stackSpacing,
+                                       UIScrollView *__strong *scrollViewOut,
+                                       UIStackView *__strong *stackViewOut,
+                                       CGFloat horizontalInset);
 void LGInstallBottomRespringBar(UIViewController *controller, UIView *__strong *respringBarOut);
 void LGRefreshRespringBarGlass(UIView *respringBar);
 void LGScheduleRespringBarGlassRefresh(UIView *respringBar);

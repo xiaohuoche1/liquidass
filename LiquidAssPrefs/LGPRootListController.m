@@ -25,30 +25,6 @@
 @end
 
 /// 顶部卡片的液态渐变底（用 CAGradientLayer 作 layerClass，尺寸随卡片自动跟随）
-@interface LGPHeroGradientView : UIView
-@end
-
-@implementation LGPHeroGradientView
-+ (Class)layerClass {
-    return [CAGradientLayer class];
-}
-
-- (instancetype)initWithFrame:(CGRect)frame {
-    if ((self = [super initWithFrame:frame])) {
-        CAGradientLayer *gradient = (CAGradientLayer *)self.layer;
-        gradient.colors = @[
-            (id)[LGColorFromRGBAHex(@"#4C7DF8") CGColor],
-            (id)[LGColorFromRGBAHex(@"#6E63F6") CGColor],
-            (id)[LGColorFromRGBAHex(@"#A45AEF") CGColor],
-        ];
-        gradient.locations = @[@0.0, @0.46, @1.0];
-        gradient.startPoint = CGPointMake(0.0, 0.0);
-        gradient.endPoint = CGPointMake(1.0, 1.0);
-    }
-    return self;
-}
-@end
-
 @implementation LGPRootListController
 
 - (void)reloadRootLocalizedContent {
@@ -58,14 +34,9 @@
     }
 
     self.title = LGPrefsAppName();
-    [self.lg_stackView addArrangedSubview:[self heroCard]];
-    [self.lg_stackView addArrangedSubview:LGMakeSectionDivider()];
-    UIView *mainSection = [self rootSectionViewWithTitle:LGLocalized(@"prefs.section.main.title")
-                                                subtitle:nil];
+    UIView *profile = [self profileCard];
     UIButton *surfacesButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSurfaces) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSurfaces) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSurfaces) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSurfaces) action:@selector(openSurfaces)];
     UIButton *moreOptionsButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceMoreOptions) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceMoreOptions) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceMoreOptions) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceMoreOptions) action:@selector(handleAboutPressed)];
-    UIView *miscSection = [self rootSectionViewWithTitle:LGLocalized(@"prefs.section.misc.title")
-                                                subtitle:nil];
     UIButton *respringButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.respring.title") subtitle:LGLocalized(@"prefs.misc.respring.subtitle") color:[UIColor systemOrangeColor] symbolName:@"arrow.counterclockwise.circle.fill" action:@selector(handleRespringPressed)];
     UIButton *safeModeButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.exit_safe_mode.title") subtitle:LGLocalized(@"prefs.misc.exit_safe_mode.subtitle") color:[UIColor systemRedColor] symbolName:@"exclamationmark.circle.fill" action:@selector(handleExitSafeModePressed)];
     self.lg_safeModeButton = safeModeButton;
@@ -73,11 +44,16 @@
     UIButton *sponsorButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.sponsor.title") subtitle:LGLocalized(@"prefs.misc.sponsor.subtitle") color:[UIColor systemPinkColor] symbolName:@"cup.and.saucer.fill" action:@selector(showSponsor)];
     UIButton *qqGroupButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.qq.title") subtitle:LGLocalized(@"prefs.misc.qq.subtitle") color:[UIColor systemBlueColor] symbolName:@"person.3.fill" action:@selector(joinQQGroup)];
     self.lg_menuButtons = @[surfacesButton];
-    [self.lg_stackView addArrangedSubview:mainSection];
-    [self.lg_stackView addArrangedSubview:[self globalToggleCard]];
-    [self.lg_stackView addArrangedSubview:[self groupedRootNavPanelForButtons:@[surfacesButton]]];
-    [self.lg_stackView addArrangedSubview:miscSection];
-    [self.lg_stackView addArrangedSubview:[self groupedRootNavPanelForButtons:@[moreOptionsButton, respringButton, safeModeButton, aboutButton, sponsorButton, qqGroupButton]]];
+
+    UIView *primaryBlock = [self weChatBlockWithRows:@[[self globalToggleRow], surfacesButton]];
+    UIView *miscBlock = [self weChatBlockWithRows:@[moreOptionsButton, respringButton, safeModeButton, aboutButton, sponsorButton, qqGroupButton]];
+    UIView *footer = [self versionFooterRow];
+
+    [self.lg_stackView addArrangedSubview:profile];
+    [self.lg_stackView addArrangedSubview:primaryBlock];
+    [self.lg_stackView addArrangedSubview:miscBlock];
+    [self.lg_stackView addArrangedSubview:footer];
+    [self.lg_stackView setCustomSpacing:20.0 afterView:miscBlock];
     [self updateMenuAvailability];
     [self updateSafeModeAvailability];
 }
@@ -89,14 +65,14 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = LGPrefsAppName();
-    self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
+    self.view.backgroundColor = LGPWeChatPageBackgroundColor();
     if ([self respondsToSelector:@selector(table)] && self.table) self.table.hidden = YES;
     self.navigationItem.rightBarButtonItem = LGMakeCircularMenuItem(self, @selector(handleApplyPressed),
                                                                       @selector(handleResetPressed),
                                                                       LGLocalized(@"prefs.button.reset"));
     LGRefreshCircularBackItem(self.navigationItem.rightBarButtonItem);
     [self applyNavigationBarStyle];
-    LGInstallScrollableStack(self, 32.0, 14.0, &_lg_scrollView, &_lg_stackView);
+    LGInstallFullBleedScrollableStack(self, 0.0, 9.0, &_lg_scrollView, &_lg_stackView, 0.0);
     self.lg_scrollView.delegate = self;
     LGInstallBottomRespringBar(self, &_lg_respringBar);
     [self reloadRootLocalizedContent];
@@ -266,32 +242,20 @@
     }
 }
 
-- (UIView *)globalToggleCard {
-    UIView *card = [[UIView alloc] initWithFrame:CGRectZero];
-    card.backgroundColor = LGSubpageCardBackgroundColor();
-    card.layer.cornerRadius = 23.25;
-    card.layer.cornerCurve = kCACornerCurveContinuous;
-
-    UIStackView *stack = [[UIStackView alloc] initWithFrame:CGRectZero];
-    stack.axis = UILayoutConstraintAxisVertical;
-    stack.spacing = 9.0;
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [card addSubview:stack];
+- (UIView *)globalToggleRow {
+    UIView *row = [[UIView alloc] initWithFrame:CGRectZero];
+    row.translatesAutoresizingMaskIntoConstraints = NO;
 
     UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     titleLabel.text = LGLocalized(@"prefs.control.enabled");
-    titleLabel.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightSemibold];
-
-    UILabel *subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    subtitleLabel.text = LGLocalized(@"prefs.subtitle.global_enabled");
-    subtitleLabel.numberOfLines = 0;
-    subtitleLabel.textColor = [UIColor secondaryLabelColor];
-    subtitleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightRegular];
+    titleLabel.font = [UIFont systemFontOfSize:16.5 weight:UIFontWeightRegular];
+    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
     UISwitch *toggle = [[LGPrefsSwitchClass() alloc] initWithFrame:CGRectZero];
-    toggle.onTintColor = [UIColor systemBlueColor];
+    toggle.onTintColor = [UIColor colorWithRed:0.027 green:0.757 blue:0.376 alpha:1.0]; // 微信绿 #07C160
     toggle.on = [self isGlobalEnabled];
     self.lg_globalToggle = toggle;
+    toggle.translatesAutoresizingMaskIntoConstraints = NO;
     [toggle addAction:[UIAction actionWithHandler:^(__kindof UIAction * _Nonnull action) {
         UISwitch *sender = (UISwitch *)action.sender;
         LGWritePreferenceAndMaybeRequireRespring(@"Global.Enabled", @(sender.isOn));
@@ -299,251 +263,189 @@
         [self updateRespringBarAnimated:YES];
     }] forControlEvents:UIControlEventValueChanged];
 
-    UIView *headerRow = [[UIView alloc] initWithFrame:CGRectZero];
-    headerRow.translatesAutoresizingMaskIntoConstraints = NO;
-    [headerRow addSubview:titleLabel];
-    [headerRow addSubview:toggle];
-    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    toggle.translatesAutoresizingMaskIntoConstraints = NO;
+    [row addSubview:titleLabel];
+    [row addSubview:toggle];
     [NSLayoutConstraint activateConstraints:@[
-        [titleLabel.leadingAnchor constraintEqualToAnchor:headerRow.leadingAnchor],
-        [titleLabel.topAnchor constraintEqualToAnchor:headerRow.topAnchor],
-        [titleLabel.bottomAnchor constraintEqualToAnchor:headerRow.bottomAnchor],
+        [row.heightAnchor constraintGreaterThanOrEqualToConstant:55.0],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:row.leadingAnchor constant:16.0],
+        [titleLabel.centerYAnchor constraintEqualToAnchor:row.centerYAnchor],
         [titleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:toggle.leadingAnchor constant:-12.0],
-        [toggle.trailingAnchor constraintEqualToAnchor:headerRow.trailingAnchor],
-        [toggle.centerYAnchor constraintEqualToAnchor:titleLabel.centerYAnchor],
-        [toggle.leadingAnchor constraintGreaterThanOrEqualToAnchor:titleLabel.trailingAnchor constant:12.0]
+        [toggle.trailingAnchor constraintEqualToAnchor:row.trailingAnchor constant:-16.0],
+        [toggle.centerYAnchor constraintEqualToAnchor:row.centerYAnchor],
     ]];
-    [stack addArrangedSubview:headerRow];
-    [stack addArrangedSubview:subtitleLabel];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:13.0],
-        [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:14.0],
-        [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14.0],
-        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-13.0],
-    ]];
-    return card;
+    return row;
 }
 
 - (void)applyNavigationBarStyle {
     LGApplyNavigationBarAppearance(self.navigationItem);
 }
 
-/// 顶部液态玻璃渐变卡的小胶囊（版本 / 固件 / 打包方式）
-static UIView *LGPHeroPillView(NSString *text) {
-    UIView *pill = [[UIView alloc] initWithFrame:CGRectZero];
-    pill.translatesAutoresizingMaskIntoConstraints = NO;
-    pill.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.20];
-    pill.layer.cornerRadius = 11.0;
-    pill.layer.cornerCurve = kCACornerCurveContinuous;
-    pill.layer.borderWidth = 0.5;
-    pill.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.30].CGColor;
+/// 微信风页面底色：#EDEDED / 深色 #111111
+static UIColor *LGPWeChatPageBackgroundColor(void) {
+    return [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull trait) {
+        if (trait.userInterfaceStyle == UIUserInterfaceStyleDark) {
+            return [UIColor colorWithRed:0.067 green:0.067 blue:0.067 alpha:1.0];
+        }
+        return [UIColor colorWithRed:0.929 green:0.929 blue:0.929 alpha:1.0];
+    }];
+}
 
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
-    label.text = text;
-    label.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightSemibold];
-    label.textColor = UIColor.whiteColor;
-    label.adjustsFontSizeToFitWidth = YES;
-    label.minimumScaleFactor = 0.7;
-    label.translatesAutoresizingMaskIntoConstraints = NO;
-    [pill addSubview:label];
+/// 微信风列表块底色：#FFFFFF / 深色 #1C1C1E
+static UIColor *LGPWeChatCardColor(void) {
+    return [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull trait) {
+        if (trait.userInterfaceStyle == UIUserInterfaceStyleDark) {
+            return [UIColor colorWithRed:0.110 green:0.110 blue:0.118 alpha:1.0];
+        }
+        return UIColor.whiteColor;
+    }];
+}
 
-    [NSLayoutConstraint activateConstraints:@[
-        [label.topAnchor constraintEqualToAnchor:pill.topAnchor constant:4.5],
-        [label.bottomAnchor constraintEqualToAnchor:pill.bottomAnchor constant:-4.5],
-        [label.leadingAnchor constraintEqualToAnchor:pill.leadingAnchor constant:9.0],
-        [label.trailingAnchor constraintEqualToAnchor:pill.trailingAnchor constant:-9.0],
-    ]];
-    [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    [pill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    return pill;
+/// 微信风整块分隔线：0.5pt 细线
+static UIView *LGPWeChatSeparatorLine(void) {
+    UIView *line = [[UIView alloc] initWithFrame:CGRectZero];
+    line.translatesAutoresizingMaskIntoConstraints = NO;
+    line.backgroundColor = [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull trait) {
+        if (trait.userInterfaceStyle == UIUserInterfaceStyleDark) {
+            return [UIColor colorWithWhite:1.0 alpha:0.08];
+        }
+        return [UIColor colorWithWhite:0.0 alpha:0.055];
+    }];
+    [line.heightAnchor constraintEqualToConstant:0.5].active = YES;
+    return line;
 }
 
 /// 打包方式（无根 / 隐根 / 有根），由 Makefile 的 THEOS_PACKAGE_SCHEME 决定
-static NSString *LGPHeroSchemeText(void) {
+static NSString *LGPPackageSchemeText(void) {
 #if defined(LG_SCHEME_ROOTHIDE)
-    return LGLocalized(@"prefs.hero.pill.dof.roothide");
+    return LGLocalized(@"prefs.dof.roothide");
 #elif defined(LG_SCHEME_ROOTLESS)
-    return LGLocalized(@"prefs.hero.pill.dof.rootless");
+    return LGLocalized(@"prefs.dof.rootless");
 #else
-    return LGLocalized(@"prefs.hero.pill.dof.rootful");
+    return LGLocalized(@"prefs.dof.rootful");
 #endif
 }
 
-- (UIView *)heroCard {
-    UIView *card = [[LGPHeroGradientView alloc] initWithFrame:CGRectZero];
-    card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.layer.cornerRadius = 26.0;
-    card.layer.cornerCurve = kCACornerCurveContinuous;
-    card.layer.masksToBounds = YES;
-    card.layer.borderWidth = 0.8;
-    card.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.26].CGColor;
-
-    // 左上角玻璃质感的插件图标
-    UIView *iconBox = [[UIView alloc] initWithFrame:CGRectZero];
-    iconBox.translatesAutoresizingMaskIntoConstraints = NO;
-    iconBox.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.22];
-    iconBox.layer.cornerRadius = 13.0;
-    iconBox.layer.cornerCurve = kCACornerCurveContinuous;
-    iconBox.layer.borderWidth = 0.5;
-    iconBox.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.45].CGColor;
+/// 微信「我」页形态的顶部卡：头像 + 名称 + 一句话简介 + 箭头（点开「关于」）
+- (UIView *)profileCard {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.backgroundColor = LGPWeChatCardColor();
+    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+    [button addTarget:self action:@selector(openPrefsSettings) forControlEvents:UIControlEventTouchUpInside];
 
     NSBundle *bundle = [NSBundle bundleForClass:[self class]];
     NSString *iconPath = [bundle pathForResource:@"icon@3x" ofType:@"png"];
     if (!iconPath.length) iconPath = [bundle pathForResource:@"icon" ofType:@"png"];
     UIImage *iconImage = iconPath.length ? [UIImage imageWithContentsOfFile:iconPath] : nil;
-    UIImageView *iconView = [[UIImageView alloc] initWithImage:iconImage];
-    iconView.contentMode = UIViewContentModeScaleAspectFill;
-    iconView.layer.cornerRadius = 10.0;
-    iconView.layer.cornerCurve = kCACornerCurveContinuous;
-    iconView.layer.masksToBounds = YES;
-    iconView.translatesAutoresizingMaskIntoConstraints = NO;
-    [iconBox addSubview:iconView];
 
-    UILabel *eyebrow = [[UILabel alloc] initWithFrame:CGRectZero];
-    eyebrow.text = LGLocalized(@"prefs.hero.eyebrow");
-    eyebrow.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
-    eyebrow.textColor = [UIColor colorWithWhite:1.0 alpha:0.82];
-    eyebrow.numberOfLines = 0;
-    eyebrow.translatesAutoresizingMaskIntoConstraints = NO;
+    UIImageView *avatar = [[UIImageView alloc] initWithImage:iconImage];
+    avatar.contentMode = UIViewContentModeScaleAspectFill;
+    avatar.layer.cornerRadius = 9.0;
+    avatar.layer.cornerCurve = kCACornerCurveContinuous;
+    avatar.layer.masksToBounds = YES;
+    avatar.translatesAutoresizingMaskIntoConstraints = NO;
 
-    UIStackView *topRow = [[UIStackView alloc] initWithArrangedSubviews:@[iconBox, eyebrow]];
-    topRow.axis = UILayoutConstraintAxisHorizontal;
-    topRow.alignment = UIStackViewAlignmentCenter;
-    topRow.spacing = 11.0;
-    topRow.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *nameLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    nameLabel.text = LGPrefsAppName();
+    nameLabel.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightSemibold];
+    nameLabel.adjustsFontSizeToFitWidth = YES;
+    nameLabel.minimumScaleFactor = 0.7;
+    nameLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
-    UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    titleLabel.text = LGPrefsAppName();
-    titleLabel.font = [UIFont systemFontOfSize:31.0 weight:UIFontWeightBlack];
-    titleLabel.textColor = UIColor.whiteColor;
-    titleLabel.adjustsFontSizeToFitWidth = YES;
-    titleLabel.minimumScaleFactor = 0.75;
-    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *metaLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    metaLabel.text = LGLocalized(@"prefs.hero.eyebrow");
+    metaLabel.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightRegular];
+    metaLabel.textColor = [UIColor secondaryLabelColor];
+    metaLabel.numberOfLines = 0;
+    metaLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
-    UILabel *subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    subtitleLabel.text = LGLocalized(@"prefs.hero.subtitle");
-    subtitleLabel.numberOfLines = 0;
-    subtitleLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.86];
-    subtitleLabel.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightMedium];
-    subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    UIImageView *chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.right"]];
+    chevron.tintColor = [UIColor colorWithWhite:0.78 alpha:1.0];
+    chevron.contentMode = UIViewContentModeScaleAspectFit;
+    chevron.translatesAutoresizingMaskIntoConstraints = NO;
+    [chevron setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [chevron setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
 
-    NSString *compiledVersion = LG_PACKAGE_VERSION.length ? LG_PACKAGE_VERSION : @"";
-    NSString *versionString = compiledVersion.length ? [@"v" stringByAppendingString:compiledVersion] : nil;
-    NSMutableArray *pillItems = [NSMutableArray array];
-    if (versionString.length) [pillItems addObject:LGPHeroPillView(versionString)];
-    [pillItems addObject:LGPHeroPillView(LGLocalized(@"prefs.hero.pill.firmware"))];
-    [pillItems addObject:LGPHeroPillView(LGPHeroSchemeText())];
-
-    UIStackView *pillRow = [[UIStackView alloc] initWithArrangedSubviews:pillItems];
-    pillRow.axis = UILayoutConstraintAxisHorizontal;
-    pillRow.alignment = UIStackViewAlignmentCenter;
-    pillRow.spacing = 7.0;
-    pillRow.translatesAutoresizingMaskIntoConstraints = NO;
-
-    for (UIView *subview in @[topRow, titleLabel, subtitleLabel, pillRow]) [card addSubview:subview];
+    [button addSubview:avatar];
+    [button addSubview:nameLabel];
+    [button addSubview:metaLabel];
+    [button addSubview:chevron];
 
     [NSLayoutConstraint activateConstraints:@[
-        [iconBox.widthAnchor constraintEqualToConstant:44.0],
-        [iconBox.heightAnchor constraintEqualToConstant:44.0],
-        [iconView.centerXAnchor constraintEqualToAnchor:iconBox.centerXAnchor],
-        [iconView.centerYAnchor constraintEqualToAnchor:iconBox.centerYAnchor],
-        [iconView.widthAnchor constraintEqualToConstant:36.0],
-        [iconView.heightAnchor constraintEqualToConstant:36.0],
+        [avatar.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:16.0],
+        [avatar.centerYAnchor constraintEqualToAnchor:button.centerYAnchor],
+        [avatar.widthAnchor constraintEqualToConstant:58.0],
+        [avatar.heightAnchor constraintEqualToConstant:58.0],
+        [button.topAnchor constraintLessThanOrEqualToAnchor:avatar.topAnchor constant:-18.0],
+        [button.bottomAnchor constraintGreaterThanOrEqualToAnchor:avatar.bottomAnchor constant:18.0],
 
-        [topRow.topAnchor constraintEqualToAnchor:card.topAnchor constant:18.0],
-        [topRow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
-        [topRow.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
+        [nameLabel.topAnchor constraintEqualToAnchor:avatar.topAnchor constant:6.0],
+        [nameLabel.leadingAnchor constraintEqualToAnchor:avatar.trailingAnchor constant:14.0],
+        [nameLabel.trailingAnchor constraintLessThanOrEqualToAnchor:chevron.leadingAnchor constant:-8.0],
 
-        [titleLabel.topAnchor constraintEqualToAnchor:topRow.bottomAnchor constant:14.0],
-        [titleLabel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
-        [titleLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
+        [metaLabel.topAnchor constraintEqualToAnchor:nameLabel.bottomAnchor constant:5.0],
+        [metaLabel.leadingAnchor constraintEqualToAnchor:nameLabel.leadingAnchor],
+        [metaLabel.trailingAnchor constraintLessThanOrEqualToAnchor:chevron.leadingAnchor constant:-8.0],
+        [metaLabel.bottomAnchor constraintLessThanOrEqualToAnchor:avatar.bottomAnchor constant:-4.0],
 
-        [subtitleLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:7.0],
-        [subtitleLabel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
-        [subtitleLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20.0],
-
-        [pillRow.topAnchor constraintEqualToAnchor:subtitleLabel.bottomAnchor constant:15.0],
-        [pillRow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20.0],
-        [pillRow.trailingAnchor constraintLessThanOrEqualToAnchor:card.trailingAnchor constant:-20.0],
-        [pillRow.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-16.0],
+        [chevron.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-14.0],
+        [chevron.centerYAnchor constraintEqualToAnchor:button.centerYAnchor],
+        [chevron.widthAnchor constraintEqualToConstant:10.0],
+        [chevron.heightAnchor constraintEqualToConstant:18.0],
     ]];
-    return card;
+    return button;
 }
 
-- (UIView *)rootSectionViewWithTitle:(NSString *)title subtitle:(NSString *)subtitle {
-    UIView *sectionView = [[UIView alloc] initWithFrame:CGRectZero];
-    sectionView.backgroundColor = UIColor.clearColor;
-
-    UIStackView *sectionStack = [[UIStackView alloc] initWithFrame:CGRectZero];
-    sectionStack.axis = UILayoutConstraintAxisVertical;
-    sectionStack.spacing = 3.0;
-    sectionStack.translatesAutoresizingMaskIntoConstraints = NO;
-
-    UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    titleLabel.text = title;
-    titleLabel.font = [UIFont systemFontOfSize:22.0 weight:UIFontWeightBold];
-
-    [sectionStack addArrangedSubview:titleLabel];
-    if (subtitle.length) {
-        UILabel *subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-        subtitleLabel.text = subtitle;
-        subtitleLabel.numberOfLines = 0;
-        subtitleLabel.textColor = [UIColor secondaryLabelColor];
-        subtitleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightMedium];
-        [sectionStack addArrangedSubview:subtitleLabel];
-    }
-    [sectionView addSubview:sectionStack];
-    [NSLayoutConstraint activateConstraints:@[
-        [sectionStack.topAnchor constraintEqualToAnchor:sectionView.topAnchor constant:4.0],
-        [sectionStack.leadingAnchor constraintEqualToAnchor:sectionView.leadingAnchor constant:2.0],
-        [sectionStack.trailingAnchor constraintEqualToAnchor:sectionView.trailingAnchor constant:-2.0],
-        [sectionStack.bottomAnchor constraintEqualToAnchor:sectionView.bottomAnchor constant:-1.0],
-    ]];
-    return sectionView;
-}
-
-- (UIView *)groupedRootNavPanelForButtons:(NSArray<UIButton *> *)buttons {
-    UIView *card = [[UIView alloc] initWithFrame:CGRectZero];
-    card.backgroundColor = LGSubpageCardBackgroundColor();
-    card.layer.cornerRadius = 23.25;
-    card.layer.cornerCurve = kCACornerCurveContinuous;
-    card.layer.masksToBounds = YES;
+/// 微信风整块列表：白底、无圆角、行间 0.5pt 细线（左缩进 16）
+- (UIView *)weChatBlockWithRows:(NSArray<UIView *> *)rows {
+    UIView *block = [[UIView alloc] initWithFrame:CGRectZero];
+    block.translatesAutoresizingMaskIntoConstraints = NO;
+    block.backgroundColor = LGPWeChatCardColor();
 
     UIStackView *stack = [[UIStackView alloc] initWithFrame:CGRectZero];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 0.0;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [card addSubview:stack];
-
+    [block addSubview:stack];
     [NSLayoutConstraint activateConstraints:@[
-        [stack.topAnchor constraintEqualToAnchor:card.topAnchor],
-        [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor],
-        [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
-        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
+        [stack.topAnchor constraintEqualToAnchor:block.topAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:block.leadingAnchor],
+        [stack.trailingAnchor constraintEqualToAnchor:block.trailingAnchor],
+        [stack.bottomAnchor constraintEqualToAnchor:block.bottomAnchor],
     ]];
 
-    for (NSUInteger i = 0; i < buttons.count; i++) {
-        UIButton *button = buttons[i];
-        button.backgroundColor = UIColor.clearColor;
-        button.layer.cornerRadius = 0.0;
-        [stack addArrangedSubview:button];
-        if (i + 1 < buttons.count) {
-            UIView *dividerRow = [[UIView alloc] initWithFrame:CGRectZero];
-            dividerRow.translatesAutoresizingMaskIntoConstraints = NO;
-            UIView *divider = LGMakeSectionDivider();
-            [dividerRow addSubview:divider];
+    for (NSUInteger i = 0; i < rows.count; i++) {
+        if (i > 0) {
+            UIView *separatorRow = [[UIView alloc] initWithFrame:CGRectZero];
+            separatorRow.translatesAutoresizingMaskIntoConstraints = NO;
+            UIView *line = LGPWeChatSeparatorLine();
+            [separatorRow addSubview:line];
             [NSLayoutConstraint activateConstraints:@[
-                [divider.leadingAnchor constraintEqualToAnchor:dividerRow.leadingAnchor constant:14.0],
-                [divider.trailingAnchor constraintEqualToAnchor:dividerRow.trailingAnchor constant:-14.0],
-                [divider.centerYAnchor constraintEqualToAnchor:dividerRow.centerYAnchor],
+                [line.leadingAnchor constraintEqualToAnchor:separatorRow.leadingAnchor constant:16.0],
+                [line.trailingAnchor constraintEqualToAnchor:separatorRow.trailingAnchor],
+                [line.topAnchor constraintEqualToAnchor:separatorRow.topAnchor],
+                [line.bottomAnchor constraintEqualToAnchor:separatorRow.bottomAnchor],
             ]];
-            [stack addArrangedSubview:dividerRow];
+            [stack addArrangedSubview:separatorRow];
         }
+        [stack addArrangedSubview:rows[i]];
     }
+    return block;
+}
 
-    return card;
+/// 底部版本信息（微信「设置」页底部灰字）
+- (UIView *)versionFooterRow {
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
+    NSString *version = LG_PACKAGE_VERSION.length ? LG_PACKAGE_VERSION : @"";
+    label.text = [NSString stringWithFormat:@"%@ %@ · %@ · %@",
+                  LGLocalized(@"prefs.footer.version"), version,
+                  LGLocalized(@"prefs.hero.pill.firmware"), LGPPackageSchemeText()];
+    label.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
+    label.textColor = [UIColor tertiaryLabelColor];
+    label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    return label;
 }
 
 - (UIView *)navCardWithTitle:(NSString *)title subtitle:(NSString *)subtitle color:(UIColor *)color symbolName:(NSString *)symbolName action:(SEL)action {
@@ -558,77 +460,38 @@ static NSString *LGPHeroSchemeText(void) {
 
 - (UIView *)navCardWithTitle:(NSString *)title subtitle:(NSString *)subtitle color:(UIColor *)color image:(UIImage *)image symbolName:(NSString *)symbolName action:(SEL)action {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    button.backgroundColor = LGSubpageCardBackgroundColor();
-    button.layer.cornerRadius = 23.25;
-    button.layer.cornerCurve = kCACornerCurveContinuous;
-    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.backgroundColor = UIColor.clearColor;
+    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
     if (action) {
         [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
     }
 
-    UIView *chip = [[UIView alloc] initWithFrame:CGRectZero];
-    chip.translatesAutoresizingMaskIntoConstraints = NO;
-    chip.backgroundColor = [color colorWithAlphaComponent:0.14];
-    chip.layer.cornerRadius = 18.0;
-    chip.layer.cornerCurve = kCACornerCurveContinuous;
-
-    UIView *glyph = image ? [[UIImageView alloc] initWithImage:image]
-                          : LGMakeNavCardGlyphView(symbolName, color);
-    if (image) {
-        glyph.translatesAutoresizingMaskIntoConstraints = NO;
-        ((UIImageView *)glyph).contentMode = UIViewContentModeScaleAspectFit;
-        glyph.layer.cornerRadius = 4.0;
-        glyph.layer.masksToBounds = YES;
-        [NSLayoutConstraint activateConstraints:@[
-            [glyph.widthAnchor constraintEqualToConstant:20.0],
-            [glyph.heightAnchor constraintEqualToConstant:20.0],
-        ]];
-    }
-    [chip addSubview:glyph];
-
     UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     titleLabel.text = title;
-    titleLabel.font = [UIFont systemFontOfSize:18.0 weight:UIFontWeightSemibold];
+    titleLabel.font = [UIFont systemFontOfSize:16.5 weight:UIFontWeightRegular];
+    titleLabel.textColor = UIColor.labelColor;
+    titleLabel.numberOfLines = 1;
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
-    UILabel *subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    subtitleLabel.text = subtitle;
-    subtitleLabel.numberOfLines = 0;
-    subtitleLabel.textColor = [UIColor secondaryLabelColor];
-    subtitleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightRegular];
-    subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-
     UIImageView *chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.right"]];
-    chevron.translatesAutoresizingMaskIntoConstraints = NO;
-    chevron.tintColor = [UIColor tertiaryLabelColor];
+    chevron.tintColor = [UIColor colorWithWhite:0.78 alpha:1.0];
     chevron.contentMode = UIViewContentModeScaleAspectFit;
+    chevron.translatesAutoresizingMaskIntoConstraints = NO;
     [chevron setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [chevron setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
 
-    [button addSubview:chip];
     [button addSubview:titleLabel];
-    [button addSubview:subtitleLabel];
     [button addSubview:chevron];
-
     [NSLayoutConstraint activateConstraints:@[
-        [button.heightAnchor constraintGreaterThanOrEqualToConstant:82.0],
-        [chip.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14.0],
-        [chip.centerYAnchor constraintEqualToAnchor:button.centerYAnchor],
-        [chip.widthAnchor constraintEqualToConstant:34.0],
-        [chip.heightAnchor constraintEqualToConstant:34.0],
-        [glyph.centerXAnchor constraintEqualToAnchor:chip.centerXAnchor],
-        [glyph.centerYAnchor constraintEqualToAnchor:chip.centerYAnchor],
-        [titleLabel.topAnchor constraintEqualToAnchor:button.topAnchor constant:14.0],
-        [titleLabel.leadingAnchor constraintEqualToAnchor:chip.trailingAnchor constant:12.0],
-        [titleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:chevron.leadingAnchor constant:-10.0],
-        [subtitleLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:3.0],
-        [subtitleLabel.leadingAnchor constraintEqualToAnchor:titleLabel.leadingAnchor],
-        [subtitleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:chevron.leadingAnchor constant:-10.0],
-        [subtitleLabel.bottomAnchor constraintEqualToAnchor:button.bottomAnchor constant:-14.0],
-        [chevron.widthAnchor constraintEqualToConstant:12.0],
-        [chevron.heightAnchor constraintEqualToConstant:20.0],
+        [button.heightAnchor constraintGreaterThanOrEqualToConstant:55.0],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:16.0],
+        [titleLabel.centerYAnchor constraintEqualToAnchor:button.centerYAnchor],
+        [titleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:chevron.leadingAnchor constant:-8.0],
         [chevron.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-14.0],
         [chevron.centerYAnchor constraintEqualToAnchor:button.centerYAnchor],
+        [chevron.widthAnchor constraintEqualToConstant:10.0],
+        [chevron.heightAnchor constraintEqualToConstant:18.0],
     ]];
     return button;
 }

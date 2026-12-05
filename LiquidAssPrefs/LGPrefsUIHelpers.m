@@ -214,6 +214,15 @@ void LGInstallScrollableStack(UIViewController *controller,
                               CGFloat stackSpacing,
                               UIScrollView *__strong *scrollViewOut,
                               UIStackView *__strong *stackViewOut) {
+    LGInstallFullBleedScrollableStack(controller, topInset, stackSpacing, scrollViewOut, stackViewOut, 16.0);
+}
+
+void LGInstallFullBleedScrollableStack(UIViewController *controller,
+                                       CGFloat topInset,
+                                       CGFloat stackSpacing,
+                                       UIScrollView *__strong *scrollViewOut,
+                                       UIStackView *__strong *stackViewOut,
+                                       CGFloat horizontalInset) {
     UIScrollView *scrollView = [[UIScrollView alloc] initWithFrame:controller.view.bounds];
     scrollView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [controller.view addSubview:scrollView];
@@ -226,8 +235,8 @@ void LGInstallScrollableStack(UIViewController *controller,
 
     [NSLayoutConstraint activateConstraints:@[
         [stackView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor constant:topInset],
-        [stackView.leadingAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.leadingAnchor constant:16.0],
-        [stackView.trailingAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.trailingAnchor constant:-16.0],
+        [stackView.leadingAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.leadingAnchor constant:horizontalInset],
+        [stackView.trailingAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.trailingAnchor constant:-horizontalInset],
         [stackView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor constant:-112.0],
     ]];
 

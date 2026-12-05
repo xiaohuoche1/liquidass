@@ -91,9 +91,10 @@
 "prefs.hero.eyebrow" = "沒有比這更液態了……";
 "prefs.hero.subtitle" = "史上最「液態」的插件。";
 "prefs.hero.pill.firmware" = "iOS 15 – 17.3.1";
-"prefs.hero.pill.dof.rootless" = "無根";
-"prefs.hero.pill.dof.roothide" = "隱根";
-"prefs.hero.pill.dof.rootful" = "有根";
+"prefs.dof.rootless" = "無根";
+"prefs.dof.roothide" = "隱根";
+"prefs.dof.rootful" = "有根";
+"prefs.footer.version" = "版本";
 "prefs.surface.homescreen.title" = "Homescreen";
 "prefs.surface.homescreen.subtitle" = "Glass controls for homescreen-related surfaces.";
 "prefs.surface.lockscreen.title" = "Lockscreen";
