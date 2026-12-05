@@ -106,8 +106,8 @@
 "prefs.section.lockscreen_clock.title" = "Clock";
 "prefs.surface.app_library.title" = "App Library";
 "prefs.surface.app_library.subtitle" = "Glass controls for App Library-related surfaces.";
-"prefs.surface.surfaces.title" = "Surfaces";
-"prefs.surface.surfaces.subtitle" = "Browse and tune every Liquid Glass surface.";
+"prefs.surface.surfaces.title" = "主頁";
+"prefs.surface.surfaces.subtitle" = "瀏覽並調整各處的液態玻璃。";
 "prefs.surface.group.home.title" = "Home Screen";
 "prefs.surface.group.home.subtitle" = "Surfaces shown around the Home Screen.";
 "prefs.surface.group.lock.title" = "Lock Screen";

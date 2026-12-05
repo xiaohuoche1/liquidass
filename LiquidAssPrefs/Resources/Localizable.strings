@@ -115,8 +115,8 @@
 "prefs.section.lockscreen_clock.title" = "时钟";
 "prefs.surface.app_library.title" = "App 资源库";
 "prefs.surface.app_library.subtitle" = "与 App 资源库表面相关的玻璃控制项。";
-"prefs.surface.surfaces.title" = "表面";
-"prefs.surface.surfaces.subtitle" = "浏览并调整每块液态玻璃表面。";
+"prefs.surface.surfaces.title" = "主页";
+"prefs.surface.surfaces.subtitle" = "浏览并调整各处的液态玻璃。";
 "prefs.surface.group.home.title" = "主屏幕";
 "prefs.surface.group.home.subtitle" = "主屏幕周围显示的表面。";
 "prefs.surface.group.lock.title" = "锁屏";

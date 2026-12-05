@@ -20,7 +20,6 @@
 @property (nonatomic, weak) UIViewController *lg_sponsorPanel;
 @property (nonatomic, strong) UIView *lg_respringBar;
 @property (nonatomic, strong) UISwitch *lg_globalToggle;
-@property (nonatomic, strong) UIButton *lg_safeModeButton;
 @property (nonatomic, assign) CFTimeInterval lg_lastFloatingGlassScrollRefreshTime;
 @end
 
@@ -38,15 +37,13 @@
     UIButton *surfacesButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSurfaces) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSurfaces) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSurfaces) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSurfaces) action:@selector(openSurfaces)];
     UIButton *moreOptionsButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceMoreOptions) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceMoreOptions) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceMoreOptions) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceMoreOptions) action:@selector(handleAboutPressed)];
     UIButton *respringButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.respring.title") subtitle:LGLocalized(@"prefs.misc.respring.subtitle") color:[UIColor systemOrangeColor] symbolName:@"arrow.counterclockwise.circle.fill" action:@selector(handleRespringPressed)];
-    UIButton *safeModeButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.exit_safe_mode.title") subtitle:LGLocalized(@"prefs.misc.exit_safe_mode.subtitle") color:[UIColor systemRedColor] symbolName:@"exclamationmark.circle.fill" action:@selector(handleExitSafeModePressed)];
-    self.lg_safeModeButton = safeModeButton;
     UIButton *aboutButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSettings) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSettings) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSettings) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSettings) action:@selector(openPrefsSettings)];
     UIButton *sponsorButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.sponsor.title") subtitle:LGLocalized(@"prefs.misc.sponsor.subtitle") color:[UIColor systemPinkColor] symbolName:@"cup.and.saucer.fill" action:@selector(showSponsor)];
     UIButton *qqGroupButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.qq.title") subtitle:LGLocalized(@"prefs.misc.qq.subtitle") color:[UIColor systemBlueColor] symbolName:@"person.3.fill" action:@selector(joinQQGroup)];
     self.lg_menuButtons = @[surfacesButton];
 
     UIView *primaryBlock = [self weChatBlockWithRows:@[[self globalToggleRow], surfacesButton]];
-    UIView *miscBlock = [self weChatBlockWithRows:@[moreOptionsButton, respringButton, safeModeButton, aboutButton, sponsorButton, qqGroupButton]];
+    UIView *miscBlock = [self weChatBlockWithRows:@[moreOptionsButton, respringButton, aboutButton, sponsorButton, qqGroupButton]];
     UIView *footer = [self versionFooterRow];
 
     [self.lg_stackView addArrangedSubview:profile];
@@ -147,10 +144,7 @@
 }
 
 - (void)updateSafeModeAvailability {
-    BOOL active = LGBackboardSafeModeActive();
-    self.lg_safeModeButton.enabled = active;
-    self.lg_safeModeButton.userInteractionEnabled = active;
-    self.lg_safeModeButton.alpha = active ? 1.0 : 0.42;
+    // 首页已去掉「退出安全模式」入口，这里保留空实现以兼容既有调用点
 }
 
 - (void)handlePrefsUIRefresh:(NSNotification *)notification {
