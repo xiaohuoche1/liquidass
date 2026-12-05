@@ -194,3 +194,10 @@
 /* TODO: Translate synced English fallback strings. */
 "prefs.control.clock_fps_limit" = "FPS Limit";
 "prefs.subtitle.clock_fps_limit" = "Limits clock animation updates.";
+"prefs.misc.sponsor.title" = "赞助一下";
+"prefs.misc.sponsor.subtitle" = "请作者喝杯饮料";
+"prefs.misc.qq.title" = "加入 QQ 群";
+"prefs.misc.qq.subtitle" = "群号 934601686";
+"prefs.sponsor.panel.title" = "赞助一下（喝杯饮料）";
+"prefs.sponsor.panel.hint" = "微信扫一扫上面的二维码即可赞助，也可以截图后从相册选图付款";
+"prefs.sponsor.panel.close" = "关闭";
