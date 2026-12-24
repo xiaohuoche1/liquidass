@@ -87,7 +87,10 @@ static NSBundle *LGActiveLocalizationBundle(void) {
 
 static NSString *LGDisplayNameForLanguageCode(NSString *languageCode) {
     if (!languageCode.length) return @"";
-    if ([languageCode isEqualToString:@"en"]) return @"简体中文";
+    if ([languageCode isEqualToString:@"en"] || [languageCode isEqualToString:@"zh-Hans"]) {
+        return @"简体中文";
+    }
+    if ([languageCode hasPrefix:@"zh-Hant"]) return @"繁體中文";
     if ([languageCode isEqualToString:@"he"] || [languageCode isEqualToString:@"iw"]) {
         return @"עברית (Hebrew)";
     }
@@ -155,7 +158,11 @@ static NSArray<NSDictionary *> *LGAvailableLanguageChoices(void) {
             [codes addObject:@"he"];
         }
 
-        NSMutableArray<NSDictionary *> *dynamicChoices = [NSMutableArray arrayWithCapacity:codes.count];
+        // 基础包即简体中文，en 为它的代号；zh-Hans 与基础包内容重复，菜单里不再单列。
+        [codes removeObject:@"zh-Hans"];
+        NSMutableArray<NSDictionary *> *dynamicChoices = [NSMutableArray arrayWithCapacity:codes.count + 1];
+        [dynamicChoices addObject:@{ @"value": @"en",
+                                     @"title": LGDisplayNameForLanguageCode(@"en") }];
         for (NSString *languageCode in codes) {
             [dynamicChoices addObject:@{
                 @"value": languageCode,

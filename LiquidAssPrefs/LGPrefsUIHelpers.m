@@ -1356,7 +1356,7 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
             LGAppendAboutMarkdownLine(line, markdownStack);
         }
     } else {
-        [markdownStack addArrangedSubview:LGMakeAboutMarkdownLabel([NSString stringWithFormat:@"未找到 %@ 的更新日志。", packageVersion], [UIFont systemFontOfSize:15.0 weight:UIFontWeightRegular], UIColor.secondaryLabelColor)];
+        [markdownStack addArrangedSubview:LGMakeAboutMarkdownLabel([NSString stringWithFormat:LGLocalized(@"prefs.about.changelog_missing_format"), packageVersion], [UIFont systemFontOfSize:15.0 weight:UIFontWeightRegular], UIColor.secondaryLabelColor)];
     }
 
     [stack addArrangedSubview:iconView];
@@ -1433,7 +1433,7 @@ void LGPresentThirdPartyRWBEditor(UIViewController *controller) {
 static void LGPresentAppList(UIViewController *controller, NSString *key,
                              NSString *title, NSArray<NSString *> *defaults) {
 #if TARGET_OS_SIMULATOR
-    LGPresentInfoSheet(controller, title, @"模拟器中无法选择 App");
+    LGPresentInfoSheet(controller, title, LGLocalized(@"prefs.app_list.simulator_unavailable"));
     return;
 #else
     PSSpecifier *specifier = [PSSpecifier preferenceSpecifierNamed:title
@@ -1516,7 +1516,7 @@ static NSURL *LGRawLogExportURL(void) {
         NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
         formatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
         formatter.dateFormat = @"yyyyMMdd-HHmmss";
-        NSString *name = [NSString stringWithFormat:@"LiquidAss-liquidglass-%@.log",
+        NSString *name = [NSString stringWithFormat:@"JiBoYeTai-liquidglass-%@.log",
                                                     [formatter stringFromDate:NSDate.date]];
         NSString *destination =
             [NSTemporaryDirectory() stringByAppendingPathComponent:name];
