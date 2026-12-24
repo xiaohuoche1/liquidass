@@ -58,6 +58,7 @@ static CGFloat LGGoToTopCornerRadiusForView(UIView *view) {
     NSMutableDictionary<NSString *, UIView *> *_sectionViews;
     NSMutableArray<UIView *> *_orderedSectionViews;
     UIView *_respringBar;
+    UIView *_pendingApplyBar;
     UIView *_scrollTopButton;
     NSLayoutConstraint *_scrollTopBottomConstraint;
     BOOL _scrollTopButtonVisible;
@@ -173,6 +174,7 @@ static CGFloat LGGoToTopCornerRadiusForView(UIView *view) {
     LGInstallScrollableStack(self, 23.25, 12.0, &_scrollView, &_contentStack);
     _scrollView.delegate = self;
     LGInstallBottomRespringBar(self, &_respringBar);
+    _pendingApplyBar = LGInstallPendingApplyBar(self, self, @selector(handleApplyBarTapped));
     _scrollTopButton = [self makeScrollTopButton];
     [self.view addSubview:_scrollTopButton];
     UILayoutGuide *guide = self.view.safeAreaLayoutGuide;
@@ -190,6 +192,10 @@ static CGFloat LGGoToTopCornerRadiusForView(UIView *view) {
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(handleLanguageChanged:)
                                                  name:kLGPrefsLanguageChangedNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handlePendingChanged:)
+                                                 name:kLGPrefsPendingChangedNotification
                                                object:nil];
 }
 
@@ -236,8 +242,35 @@ static CGFloat LGGoToTopCornerRadiusForView(UIView *view) {
 
 - (void)handleBackPressed {
     if (self.navigationController && self.navigationController.topViewController != self) return;
+    if (LGHasPendingPreferences()) {
+        __weak typeof(self) weakSelf = self;
+        LGPresentPendingChangesAlert(self, ^{
+            [weakSelf popAfterLeavingSurface];
+        }, ^{
+            [weakSelf popAfterLeavingSurface];
+        });
+        return;
+    }
+    [self popAfterLeavingSurface];
+}
+
+- (void)popAfterLeavingSurface {
     LGClearLastSurfaceIdentifierIfMatching(_screenIdentifier);
     [self.navigationController popViewControllerAnimated:YES];
+}
+
+- (void)handleApplyBarTapped {
+    LGForceSynchronizePreferences();
+    [self updatePendingApplyBarAnimated:YES];
+}
+
+- (void)handlePendingChanged:(NSNotification *)notification {
+    (void)notification;
+    [self updatePendingApplyBarAnimated:YES];
+}
+
+- (void)updatePendingApplyBarAnimated:(BOOL)animated {
+    LGUpdatePendingApplyBar(_pendingApplyBar, animated);
 }
 
 - (void)handleResetPressed {
@@ -385,6 +418,40 @@ static void LGRestartAssistiveTouchDaemon(void) {
 
 - (void)editThirdPartyAppRWB {
     LGPresentThirdPartyRWBEditor(self);
+}
+
+- (void)editThirdPartyAppRWBApps {
+    LGPresentThirdPartyRWBAppList(self);
+}
+
+- (void)clearLogs {
+    BOOL removed = LGClearLiquidAssLogs();
+    LGPresentInfoSheet(self,
+                       LGLocalized(@"prefs.misc.clear_logs.title"),
+                       LGLocalized(removed ? @"prefs.misc.clear_logs.done"
+                                          : @"prefs.misc.clear_logs.none"));
+}
+
+- (void)disableAllSurfaces {
+    UIAlertController *alert =
+        [UIAlertController alertControllerWithTitle:LGLocalized(@"prefs.misc.disable_all.confirm_title")
+                                            message:LGLocalized(@"prefs.misc.disable_all.confirm_body")
+                                     preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.cancel")
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.misc.disable_all.title")
+                                              style:UIAlertActionStyleDestructive
+                                            handler:^(UIAlertAction *action) {
+        NSUInteger count = LGDisableAllSurfaces();
+        LGPSurfaceController *controller = weakSelf;
+        [controller reloadVisibleSettings];
+        [controller updatePendingApplyBarAnimated:YES];
+        NSString *message = [NSString stringWithFormat:LGLocalized(@"prefs.misc.disable_all.done"), (unsigned long)count];
+        LGPresentInfoSheet(controller, LGLocalized(@"prefs.misc.disable_all.title"), message);
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (id)readAppExclusions:(PSSpecifier *)specifier {
@@ -641,6 +708,13 @@ static void LGRestartAssistiveTouchDaemon(void) {
 - (void)handleScrollTopPressed {
     CGFloat topInset = _scrollView.adjustedContentInset.top;
     [_scrollView setContentOffset:CGPointMake(0.0, -topInset) animated:YES];
+}
+
+- (void)setSurfaceItems:(NSArray<NSDictionary *> *)items {
+    _items = [items copy];
+    if (!self.isViewLoaded) return;
+    [self reloadVisibleSettings];
+    [self updateRespringBarAnimated:NO];
 }
 
 - (void)reloadVisibleSettings {

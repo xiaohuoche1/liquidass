@@ -75,6 +75,13 @@ void LGPresentMultilineTextInputSheet(UIViewController *controller,
 void LGPresentPreferencesExport(UIViewController *controller);
 void LGPresentDiagnosticsExport(UIViewController *controller);
 BOOL LGImportPreferencesFromURL(UIViewController *controller, NSURL *url);
+UIView *LGInstallPendingApplyBar(UIViewController *controller, id target, SEL action);
+void LGUpdatePendingApplyBar(UIView *bar, BOOL animated);
+void LGPresentPendingChangesAlert(UIViewController *controller,
+                                  void (^applyBlock)(void),
+                                  void (^discardBlock)(void));
 void LGPresentThirdPartyRWBEditor(UIViewController *controller);
+void LGPresentThirdPartyRWBAppList(UIViewController *controller);
+BOOL LGClearLiquidAssLogs(void);
 void LGPresentGlobalControlsAppList(UIViewController *controller);
 void LGPresentTabBarAppList(UIViewController *controller);

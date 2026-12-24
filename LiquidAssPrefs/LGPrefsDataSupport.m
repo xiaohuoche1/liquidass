@@ -2,6 +2,7 @@
 #import "LGPRootListController.h"
 #import "LGPrefsLiquidSlider.h"
 #import "LGPrefsLiquidSwitch.h"
+#import "LGPrefsSurfaceCatalog.h"
 #import "../Shared/LGSharedSupport.h"
 #import "../Shared/LGHostRegistry.h"
 #import <notify.h>
@@ -11,6 +12,7 @@ NSString * const kLGPrefsRespringChangedNotification = @"LGPrefsRespringChangedN
 NSString * const kLGLastSurfaceKey = @"LGPrefsLastSurface";
 NSString * const kLGPrefsLanguageChangedNotification = @"LGPrefsLanguageChangedNotification";
 NSString * const kLGPrefsLanguageKey = @"LGPrefsLanguage";
+NSString * const kLGPrefsPendingChangedNotification = @"LGPrefsPendingChangedNotification";
 static NSString * const kLGNeedsRespringKey = @"LGPrefsNeedsRespring";
 static NSString * const kLGRespringBarDismissedKey = @"LGPrefsRespringBarDismissed";
 static dispatch_queue_t sLGPrefsWriteQueue;
@@ -54,6 +56,11 @@ static NSBundle *LGActiveLocalizationBundle(void) {
     if (!languageCode.length) {
         for (NSString *pref in [NSLocale preferredLanguages]) {
             NSString *canon = [NSLocale canonicalLanguageIdentifierFromString:pref] ?: pref;
+            if ([canon hasPrefix:@"zh-Hant"] || [canon hasPrefix:@"zh-TW"] ||
+                [canon hasPrefix:@"zh-HK"] || [canon hasPrefix:@"zh-MO"]) {
+                languageCode = @"zh-Hant-TW";
+                break;
+            }
             if ([canon hasPrefix:@"he"] || [canon hasPrefix:@"iw"]) {
                 languageCode = @"he";
                 break;
@@ -75,6 +82,12 @@ static NSBundle *LGActiveLocalizationBundle(void) {
             if ([[NSFileManager defaultManager] fileExistsAtPath:iw]) {
                 bundlePath = iw;
             }
+        }
+    }
+    if (!bundlePath.length && [languageCode hasPrefix:@"zh-Hant"]) {
+        NSString *traditional = [baseBundle.bundlePath stringByAppendingPathComponent:@"zh-Hant-TW.lproj"];
+        if ([[NSFileManager defaultManager] fileExistsAtPath:traditional]) {
+            bundlePath = traditional;
         }
     }
     if (!bundlePath.length) {
@@ -320,9 +333,28 @@ void LGForceSynchronizePreferences(void) {
 
     [sLGPendingPreferences removeAllObjects];
     [sLGPendingPreferenceRemovals removeAllObjects];
+    [[NSNotificationCenter defaultCenter] postNotificationName:kLGPrefsPendingChangedNotification
+                                                        object:nil];
 
     LGSetRespringBarDismissed(NO);
     LGSetNeedsRespring(YES);
+}
+
+NSUInteger LGPendingPreferenceCount(void) {
+    LGEnsurePendingPreferencesInitialized();
+    return sLGPendingPreferences.count + sLGPendingPreferenceRemovals.count;
+}
+
+BOOL LGHasPendingPreferences(void) {
+    return LGPendingPreferenceCount() > 0;
+}
+
+void LGClearPendingPreferences(void) {
+    LGEnsurePendingPreferencesInitialized();
+    [sLGPendingPreferences removeAllObjects];
+    [sLGPendingPreferenceRemovals removeAllObjects];
+    [[NSNotificationCenter defaultCenter] postNotificationName:kLGPrefsPendingChangedNotification
+                                                        object:nil];
 }
 
 NSNumber *LGReadPreference(NSString *key, NSNumber *fallback) {
@@ -354,6 +386,8 @@ void LGWritePreferenceObject(NSString *key, id value) {
     sLGPendingPreferences[key] = value;
     [sLGPendingPreferenceRemovals removeObject:key];
     LGLog(@"[prefs-pending] staged %@=%@", key, value);
+    [[NSNotificationCenter defaultCenter] postNotificationName:kLGPrefsPendingChangedNotification
+                                                        object:nil];
 }
 
 void LGWritePreferenceAndMaybeRequireRespring(NSString *key, NSNumber *value) {
@@ -366,6 +400,8 @@ void LGRemovePreference(NSString *key) {
     [sLGPendingPreferences removeObjectForKey:key];
     [sLGPendingPreferenceRemovals addObject:key];
     LGLog(@"[prefs-pending] staged removal %@", key);
+    [[NSNotificationCenter defaultCenter] postNotificationName:kLGPrefsPendingChangedNotification
+                                                        object:nil];
 }
 
 NSDictionary *LGSwitchSetting(NSString *key, NSString *title, NSString *subtitle, BOOL fallback) {
@@ -902,6 +938,10 @@ NSArray<NSDictionary *> *LGWidgetItems(void) {
             LGKeyedNavSetting(@"RWB.ThirdPartyBundleIDs",
                               LGLocalized(@"prefs.misc.rwb_third_party.title"),
                               LGLocalized(@"prefs.misc.rwb_third_party.subtitle"),
+                              @"editThirdPartyAppRWBApps"),
+            LGKeyedNavSetting(@"RWB.ThirdPartyBundleIDs",
+                              LGLocalized(@"prefs.misc.rwb_third_party.manual_title"),
+                              LGLocalized(@"prefs.misc.rwb_third_party.manual_subtitle"),
                               @"editThirdPartyAppRWB"),
         ],
     ]);
@@ -1018,6 +1058,13 @@ NSArray<NSDictionary *> *LGMoreOptionsItems(void) {
     [items addObject:LGNavSetting(LGLocalized(@"prefs.misc.export_logs.title"),
                                   @"",
                                   @"exportLogs")];
+    [items addObject:LGNavSetting(LGLocalized(@"prefs.misc.clear_logs.title"),
+                                  LGLocalized(@"prefs.misc.clear_logs.subtitle"),
+                                  @"clearLogs")];
+    [items addObject:LGSectionSetting(@"", @"")];
+    [items addObject:LGNavSetting(LGLocalized(@"prefs.misc.disable_all.title"),
+                                  LGLocalized(@"prefs.misc.disable_all.subtitle"),
+                                  @"disableAllSurfaces")];
 
     return [items copy];
 }
@@ -1167,4 +1214,46 @@ void LGResetPreferencesForKeys(NSArray<NSString *> *keys) {
         LGRemovePreference(key);
     }
     [[NSNotificationCenter defaultCenter] postNotificationName:kLGPrefsUIRefreshNotification object:nil];
+}
+
+static NSArray<NSString *> *LGSearchableSurfaceIdentifiers(void) {
+    return @[
+        LGPrefsSurfaceDock, LGPrefsSurfaceFolderIcons, LGPrefsSurfaceAppIcons,
+        LGPrefsSurfaceOpenFolder, LGPrefsSurfaceContextMenu, LGPrefsSurfaceBanner,
+        LGPrefsSurfaceAlerts, LGPrefsSurfaceControlCenter, LGPrefsSurfaceSearchPill,
+        LGPrefsSurfaceSpotlight, LGPrefsSurfaceWidgets, LGPrefsSurfaceAppLibraryPods,
+        LGPrefsSurfaceAppLibrarySearch, LGPrefsSurfaceNotifications,
+        LGPrefsSurfaceQuickActions, LGPrefsSurfacePasscode, LGPrefsSurfaceClock,
+        LGPrefsSurfaceCoverSheet, LGPrefsSurfaceKeyboard, LGPrefsSurfaceTabBar,
+        LGPrefsSurfaceAssistiveTouch, LGPrefsSurfaceVolumeHUD, LGPrefsSurfacePillHUD,
+        LGPrefsSurfaceGlobalControls,
+    ];
+}
+
+NSArray<NSDictionary *> *LGAllConfigurableItems(void) {
+    NSMutableArray<NSDictionary *> *all = [NSMutableArray array];
+    [all addObjectsFromArray:LGAllSurfaceItems()];
+    for (NSString *identifier in LGSearchableSurfaceIdentifiers()) {
+        [all addObjectsFromArray:LGPrefsSurfaceItems(identifier)];
+    }
+    [all addObjectsFromArray:LGMoreOptionsItems()];
+    [all addObjectsFromArray:LGPrefsSettingsItems()];
+    return [all copy];
+}
+
+NSUInteger LGDisableAllSurfaces(void) {
+    NSString *enabledTitle = LGLocalized(@"prefs.control.enabled");
+    NSMutableOrderedSet<NSString *> *keys = [NSMutableOrderedSet orderedSet];
+    for (NSDictionary *item in LGAllConfigurableItems()) {
+        if (![item[@"type"] isEqualToString:@"switch"]) continue;
+        NSString *key = item[@"key"];
+        NSString *title = item[@"title"];
+        if (!key.length || ![title isEqualToString:enabledTitle]) continue;
+        if ([key isEqualToString:@"Global.Enabled"]) continue;
+        [keys addObject:key];
+    }
+    for (NSString *key in keys) {
+        LGWritePreference(key, @NO);
+    }
+    return keys.count;
 }

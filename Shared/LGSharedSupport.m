@@ -137,6 +137,15 @@ static void LGAppendLogLine(NSString *line) {
 
     dispatch_async(sLGLogQueue, ^{
         NSFileManager *fm = [NSFileManager defaultManager];
+
+        // 日志超过 512KB 就清空重来，避免长期跑把空间吃满
+        static const unsigned long long kLGLogSizeLimit = 512ULL * 1024ULL;
+        NSDictionary<NSString *, id> *attributes = [fm attributesOfItemAtPath:path error:nil];
+        if (attributes && [attributes[NSFileSize] unsignedLongLongValue] > kLGLogSizeLimit) {
+            LGCloseLogHandle();
+            [fm removeItemAtPath:path error:nil];
+        }
+
         if (![fm fileExistsAtPath:path]) {
             NSError *createError = nil;
             [NSData.data writeToFile:path options:NSDataWritingAtomic error:&createError];

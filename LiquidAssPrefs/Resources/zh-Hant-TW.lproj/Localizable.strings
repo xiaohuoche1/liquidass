@@ -39,7 +39,7 @@
 "prefs.subtitle.quality" = "玻璃效果的紋理降取樣。數值越低越流暢，但畫質越差。";
 "prefs.subtitle.motion_highlights" = "利用裝置動作旋轉玻璃邊緣的高光。";
 "prefs.subtitle.motion_highlights_sensitivity" = "裝置動作對高光的影響強度。";
-"prefs.subtitle.variable_font" = "為玻璃時鐘啟用 iOS 26 風格的自適應字型；關閉則使用系統預設時鐘字型。";
+"prefs.subtitle.variable_font" = "為玻璃時鐘啟用 iOS 26/27 風格的自適應字型；關閉則使用系統預設時鐘字型。";
 "prefs.subtitle.variable_font_size" = "自適應時鐘字型的字號倍率。";
 "prefs.subtitle.variable_font_weight" = "自適應時鐘字型的字重軸數值。";
 "prefs.subtitle.variable_font_width" = "自適應時鐘字型的字寬軸數值。";
@@ -161,8 +161,8 @@
 "prefs.misc.export_prefs.subtitle" = "匯出可分享的偏好設定 JSON 檔案，並開啟分享選單。";
 "prefs.misc.import_prefs.title" = "匯入偏好設定";
 "prefs.misc.import_prefs.subtitle" = "匯入一個偏好設定 JSON 檔案。";
-"prefs.misc.settings_controls.title" = "仿 iOS 26 設定";
-"prefs.misc.settings_controls.subtitle" = "讓設定頁儘量接近 iOS 26 的觀感。";
+"prefs.misc.settings_controls.title" = "仿 iOS 26/27 設定";
+"prefs.misc.settings_controls.subtitle" = "讓設定頁儘量接近 iOS 26/27 的觀感。";
 "prefs.surface.global_controls.title" = "控制元件";
 "prefs.global_controls.exclusions.title" = "排除的 App";
 "prefs.global_controls.exclusions.subtitle" = "選擇要保留系統原生控制元件的 App。";
@@ -211,3 +211,26 @@
 
 "prefs.about.changelog_missing_format" = "沒找到 %@ 的更新日誌。";
 "prefs.app_list.simulator_unavailable" = "模擬器裡無法選擇 App。";
+
+"prefs.apply_bar.format" = "套用變更（%lu）";
+"prefs.pending_alert.title" = "有變更尚未套用";
+"prefs.pending_alert.body" = "這些變更還沒寫入，離開就丢了。要現在套用嗎？";
+"prefs.pending_alert.apply" = "套用並返回";
+"prefs.pending_alert.discard" = "放棄變更";
+"prefs.misc.rwb_third_party.manual_title" = "手動輸入 bundle ID";
+"prefs.misc.rwb_third_party.manual_subtitle" = "每行一個，適合小工具擴充這類不在 App 列表裡的 ID。";
+"prefs.search.title" = "搜尋設定";
+"prefs.search.subtitle" = "依名稱尋找開關與選項。";
+"prefs.search.placeholder" = "搜尋設定項目";
+"prefs.search.empty" = "沒有符合的設定項目。";
+"prefs.about.history_show" = "查看舊版本更新日誌";
+"prefs.about.history_hide" = "收合舊版本更新日誌";
+"prefs.misc.disable_all.title" = "一鍵關閉全部介面";
+"prefs.misc.disable_all.subtitle" = "把所有介面的液態玻璃關掉，只留外掛本體。";
+"prefs.misc.disable_all.confirm_title" = "關閉全部介面？";
+"prefs.misc.disable_all.confirm_body" = "會把所有介面的液態玻璃開關全部關掉，需要點「套用變更」才生效。";
+"prefs.misc.disable_all.done" = "已關閉 %lu 個介面，記得點「套用變更」。";
+"prefs.misc.clear_logs.title" = "清除日誌";
+"prefs.misc.clear_logs.subtitle" = "刪除 liquidglass.log，釋放空間。";
+"prefs.misc.clear_logs.done" = "日誌已清除。";
+"prefs.misc.clear_logs.none" = "沒有找到日誌檔。";

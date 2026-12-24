@@ -8,6 +8,7 @@ FOUNDATION_EXPORT NSString * const kLGPrefsRespringChangedNotification;
 FOUNDATION_EXPORT NSString * const kLGLastSurfaceKey;
 FOUNDATION_EXPORT NSString * const kLGPrefsLanguageChangedNotification;
 FOUNDATION_EXPORT NSString * const kLGPrefsLanguageKey;
+FOUNDATION_EXPORT NSString * const kLGPrefsPendingChangedNotification;
 
 Class LGPrefsSwitchClass(void);
 Class LGPrefsSliderClass(void);
@@ -30,6 +31,9 @@ BOOL LGRespringBarDismissed(void);
 void LGSetRespringBarDismissed(BOOL dismissed);
 void LGSetNeedsRespring(BOOL needsRespring);
 void LGForceSynchronizePreferences(void);
+NSUInteger LGPendingPreferenceCount(void);
+BOOL LGHasPendingPreferences(void);
+void LGClearPendingPreferences(void);
 
 NSNumber *LGReadPreference(NSString *key, NSNumber *fallback);
 void LGWritePreference(NSString *key, NSNumber *value);
@@ -72,3 +76,6 @@ BOOL LGImportPreferencesJSONString(NSString *jsonString, NSError **error);
 
 void LGResetAllPreferences(void);
 void LGResetPreferencesForKeys(NSArray<NSString *> *keys);
+
+NSArray<NSDictionary *> *LGAllConfigurableItems(void);
+NSUInteger LGDisableAllSurfaces(void);

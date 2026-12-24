@@ -3,6 +3,7 @@
 #import "LGPrefsSurfaceCatalog.h"
 #import "LGPrefsDataSupport.h"
 #import "LGPrefsUIHelpers.h"
+#import "LGPSearchController.h"
 #import "../Shared/LGSharedSupport.h"
 #import <QuartzCore/QuartzCore.h>
 #import <objc/message.h>
@@ -19,6 +20,7 @@
 @property (nonatomic, strong) NSArray<UIButton *> *lg_menuButtons;
 @property (nonatomic, weak) UIViewController *lg_sponsorPanel;
 @property (nonatomic, strong) UIView *lg_respringBar;
+@property (nonatomic, strong) UIView *lg_pendingApplyBar;
 @property (nonatomic, strong) UISwitch *lg_globalToggle;
 @property (nonatomic, assign) CFTimeInterval lg_lastFloatingGlassScrollRefreshTime;
 @end
@@ -67,7 +69,8 @@
     UIButton *qqGroupButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.qq.title") subtitle:LGLocalized(@"prefs.misc.qq.subtitle") color:[UIColor systemBlueColor] symbolName:@"person.3.fill" action:@selector(joinQQGroup)];
     self.lg_menuButtons = @[surfacesButton];
 
-    UIView *primaryCard = [self cardWithRows:@[[self globalToggleRow], surfacesButton]];
+    UIButton *searchButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.search.title") subtitle:LGLocalized(@"prefs.search.subtitle") color:[UIColor systemTealColor] symbolName:@"magnifyingglass" action:@selector(openSearch)];
+    UIView *primaryCard = [self cardWithRows:@[[self globalToggleRow], surfacesButton, searchButton]];
     UIView *miscCard = [self cardWithRows:@[moreOptionsButton, respringButton, aboutButton, sponsorButton, qqGroupButton]];
     UIView *footer = [self versionFooterRow];
 
@@ -98,11 +101,16 @@
     self.lg_scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     self.lg_scrollView.delegate = self;
     LGInstallBottomRespringBar(self, &_lg_respringBar);
+    self.lg_pendingApplyBar = LGInstallPendingApplyBar(self, self, @selector(handleApplyBarTapped));
     [self reloadRootLocalizedContent];
     LGObservePrefsNotifications(self);
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(handleLanguageChanged:)
                                                  name:kLGPrefsLanguageChangedNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handlePendingChanged:)
+                                                 name:kLGPrefsPendingChangedNotification
                                                object:nil];
     [self updateRespringBarAnimated:NO];
 }
@@ -151,7 +159,31 @@
 
 - (void)handleBackPressed {
     if (self.navigationController && self.navigationController.topViewController != self) return;
+    if (LGHasPendingPreferences()) {
+        __weak typeof(self) weakSelf = self;
+        LGPresentPendingChangesAlert(self, ^{
+            [weakSelf.navigationController popViewControllerAnimated:YES];
+        }, ^{
+            [weakSelf.navigationController popViewControllerAnimated:YES];
+        });
+        return;
+    }
     [self.navigationController popViewControllerAnimated:YES];
+}
+
+- (void)handleApplyBarTapped {
+    LGForceSynchronizePreferences();
+    LGUpdatePendingApplyBar(self.lg_pendingApplyBar, YES);
+}
+
+- (void)handlePendingChanged:(NSNotification *)notification {
+    (void)notification;
+    LGUpdatePendingApplyBar(self.lg_pendingApplyBar, YES);
+}
+
+- (void)openSearch {
+    LGPSearchController *search = [[LGPSearchController alloc] init];
+    [self.navigationController pushViewController:search animated:YES];
 }
 
 - (void)performAnimatedPreferenceReset {

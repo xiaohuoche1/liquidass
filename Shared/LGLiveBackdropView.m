@@ -277,7 +277,7 @@ static void LGRefreshMotionHighlights(void) {
 
     if (!sLGMotionQueue) {
         sLGMotionQueue = [[NSOperationQueue alloc] init];
-        sLGMotionQueue.name = @"com.ngkhoi.liquidass.motion";
+        sLGMotionQueue.name = @"com.jiboteng.jiboyetai.motion";
         sLGMotionQueue.maxConcurrentOperationCount = 1;
         sLGMotionQueue.qualityOfService = NSQualityOfServiceUtility;
     }

@@ -26,7 +26,7 @@ void * const kLGControlSubtitleKey = (void *)&kLGControlSubtitleKey;
 void * const kLGControlledByEnabledKey = (void *)&kLGControlledByEnabledKey;
 
 static NSURL *LGTemporaryPreferencesExportURL(void) {
-    NSString *filename = [NSString stringWithFormat:@"liquidass-preferences-%@.json",
+    NSString *filename = [NSString stringWithFormat:@"jiboyetai-preferences-%@.json",
                           NSUUID.UUID.UUIDString.lowercaseString];
     return [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:filename]];
 }
@@ -1258,6 +1258,23 @@ static NSString *LGLatestBundledChangelogPath(NSBundle *bundle) {
     return [directoryPath stringByAppendingPathComponent:markdownFilenames.lastObject];
 }
 
+static NSArray<NSString *> *LGChangelogOlderVersions(NSBundle *bundle, NSString *currentVersion) {
+    NSString *directory = [bundle pathForResource:@"changelogs" ofType:nil];
+    if (!directory.length) return @[];
+    NSArray<NSString *> *names = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:directory error:nil];
+    NSMutableArray<NSString *> *versions = [NSMutableArray array];
+    for (NSString *name in names) {
+        if (![name.pathExtension isEqualToString:@"md"]) continue;
+        NSString *version = [name stringByDeletingPathExtension];
+        if (currentVersion.length && [version isEqualToString:currentVersion]) continue;
+        [versions addObject:version];
+    }
+    [versions sortUsingComparator:^NSComparisonResult(NSString *first, NSString *second) {
+        return [second localizedStandardCompare:first];
+    }];
+    return versions;
+}
+
 NSString *LGAboutChangelogMarkdownText(NSBundle *bundle, NSString *version) {
     NSString *path = version.length ? [bundle pathForResource:version ofType:@"md" inDirectory:@"changelogs"] : nil;
     if (!path.length) path = LGLatestBundledChangelogPath(bundle);
@@ -1359,12 +1376,64 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
         [markdownStack addArrangedSubview:LGMakeAboutMarkdownLabel([NSString stringWithFormat:LGLocalized(@"prefs.about.changelog_missing_format"), packageVersion], [UIFont systemFontOfSize:15.0 weight:UIFontWeightRegular], UIColor.secondaryLabelColor)];
     }
 
+    UIStackView *historyStack = nil;
+    UIButton *historyToggle = nil;
+    NSArray<NSString *> *olderVersions = LGChangelogOlderVersions(bundle, packageVersion);
+    if (olderVersions.count) {
+        historyStack = [[UIStackView alloc] initWithFrame:CGRectZero];
+        historyStack.axis = UILayoutConstraintAxisVertical;
+        historyStack.alignment = UIStackViewAlignmentFill;
+        historyStack.spacing = 7.0;
+        historyStack.hidden = YES;
+        for (NSString *version in olderVersions) {
+            NSString *path = [bundle pathForResource:version ofType:@"md" inDirectory:@"changelogs"];
+            NSString *text = path.length ? [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil] : nil;
+            if (!text.length) continue;
+            UIView *spacer = [[UIView alloc] initWithFrame:CGRectZero];
+            spacer.translatesAutoresizingMaskIntoConstraints = NO;
+            [spacer.heightAnchor constraintEqualToConstant:10.0].active = YES;
+            [historyStack addArrangedSubview:spacer];
+            for (NSString *line in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
+                LGAppendAboutMarkdownLine(line, historyStack);
+            }
+        }
+
+        historyToggle = [UIButton buttonWithType:UIButtonTypeSystem];
+        historyToggle.translatesAutoresizingMaskIntoConstraints = NO;
+        historyToggle.titleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
+        [historyToggle setTitle:LGLocalized(@"prefs.about.history_show") forState:UIControlStateNormal];
+
+        __weak UIStackView *weakHistoryStack = historyStack;
+        __weak UIButton *weakToggle = historyToggle;
+        [historyToggle addAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
+            UIStackView *stackView = weakHistoryStack;
+            UIButton *button = weakToggle;
+            if (!stackView || !button) return;
+            BOOL willShow = stackView.hidden;
+            stackView.hidden = !willShow;
+            [button setTitle:willShow ? LGLocalized(@"prefs.about.history_hide")
+                                      : LGLocalized(@"prefs.about.history_show")
+                     forState:UIControlStateNormal];
+        }] forControlEvents:UIControlEventTouchUpInside];
+    }
+
+    if (historyStack) {
+        [markdownStack addArrangedSubview:historyStack];
+    }
+
     [stack addArrangedSubview:iconView];
     [stack addArrangedSubview:nameLabel];
     [stack addArrangedSubview:subtitleLabel];
     [stack setCustomSpacing:18.0 afterView:subtitleLabel];
     [stack addArrangedSubview:markdownCard];
     [stack setCustomSpacing:12.0 afterView:markdownCard];
+    if (historyToggle) {
+        [stack addArrangedSubview:historyToggle];
+        [NSLayoutConstraint activateConstraints:@[
+            [historyToggle.leadingAnchor constraintEqualToAnchor:stack.leadingAnchor constant:18.0],
+            [historyToggle.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:-18.0],
+        ]];
+    }
 
     UILabel *creditLabel = LGMakeAboutMarkdownLabel(LGLocalized(@"prefs.about.credit"),
                                                     [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular],
@@ -1404,6 +1473,109 @@ UIView *LGMakeAboutContentView(UIViewController *controller, NSBundle *bundle, N
         [markdownStack.bottomAnchor constraintEqualToAnchor:markdownCard.bottomAnchor constant:-16.0],
     ]];
     return container;
+}
+
+UIView *LGInstallPendingApplyBar(UIViewController *controller, id target, SEL action) {
+    UIButton *bar = [UIButton buttonWithType:UIButtonTypeSystem];
+    bar.translatesAutoresizingMaskIntoConstraints = NO;
+    bar.backgroundColor = [UIColor systemBlueColor];
+    bar.layer.cornerRadius = 22.0;
+    bar.layer.cornerCurve = kCACornerCurveContinuous;
+    bar.layer.masksToBounds = YES;
+    bar.titleLabel.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightSemibold];
+    [bar setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    bar.contentEdgeInsets = UIEdgeInsetsMake(0.0, 22.0, 0.0, 22.0);
+    bar.alpha = 0.0;
+    bar.hidden = YES;
+    if (target && action) {
+        [bar addTarget:target action:action forControlEvents:UIControlEventTouchUpInside];
+    }
+    [controller.view addSubview:bar];
+
+    UILayoutGuide *guide = controller.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [bar.centerXAnchor constraintEqualToAnchor:guide.centerXAnchor],
+        [bar.bottomAnchor constraintEqualToAnchor:guide.bottomAnchor constant:-16.0],
+        [bar.heightAnchor constraintEqualToConstant:44.0],
+        [bar.widthAnchor constraintGreaterThanOrEqualToConstant:180.0],
+    ]];
+    LGUpdatePendingApplyBar(bar, NO);
+    return bar;
+}
+
+void LGUpdatePendingApplyBar(UIView *bar, BOOL animated) {
+    if (![bar isKindOfClass:[UIButton class]]) return;
+    UIButton *button = (UIButton *)bar;
+    NSUInteger count = LGPendingPreferenceCount();
+    BOOL shouldShow = count > 0;
+    NSString *title = [NSString stringWithFormat:LGLocalized(@"prefs.apply_bar.format"), (unsigned long)count];
+    [button setTitle:title forState:UIControlStateNormal];
+
+    if (shouldShow == (!button.hidden)) return;
+    void (^changes)(void) = ^{
+        button.hidden = !shouldShow;
+        button.alpha = shouldShow ? 1.0 : 0.0;
+    };
+    if (!animated) {
+        changes();
+        return;
+    }
+    if (shouldShow) button.hidden = NO;
+    [UIView animateWithDuration:0.22 delay:0.0 options:UIViewAnimationOptionCurveEaseOut
+                     animations:changes
+                     completion:^(BOOL finished) {
+        if (!shouldShow) button.hidden = YES;
+    }];
+}
+
+void LGPresentPendingChangesAlert(UIViewController *controller,
+                                  void (^applyBlock)(void),
+                                  void (^discardBlock)(void)) {
+    if (!controller) return;
+    UIAlertController *alert =
+        [UIAlertController alertControllerWithTitle:LGLocalized(@"prefs.pending_alert.title")
+                                            message:LGLocalized(@"prefs.pending_alert.body")
+                                     preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.cancel")
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.pending_alert.discard")
+                                              style:UIAlertActionStyleDestructive
+                                            handler:^(UIAlertAction *action) {
+        LGClearPendingPreferences();
+        if (discardBlock) discardBlock();
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.pending_alert.apply")
+                                              style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction *action) {
+        LGForceSynchronizePreferences();
+        if (applyBlock) applyBlock();
+    }]];
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+BOOL LGClearLiquidAssLogs(void) {
+    NSFileManager *manager = NSFileManager.defaultManager;
+    NSArray<NSString *> *paths = @[
+        @"/var/mobile/Library/Accessibility/liquidglass.log",
+        [NSTemporaryDirectory() stringByAppendingPathComponent:@"liquidglass.log"],
+        @"/tmp/liquidglass.log",
+    ];
+    BOOL removed = NO;
+    for (NSString *path in paths) {
+        if ([manager fileExistsAtPath:path]) {
+            if ([manager removeItemAtPath:path error:nil]) removed = YES;
+        }
+    }
+    return removed;
+}
+
+static void LGPresentAppList(UIViewController *controller, NSString *key,
+                            NSString *title, NSArray<NSString *> *defaults);
+
+void LGPresentThirdPartyRWBAppList(UIViewController *controller) {
+    LGPresentAppList(controller, @"RWB.ThirdPartyBundleIDs",
+                     LGLocalized(@"prefs.misc.rwb_third_party.title"), nil);
 }
 
 void LGPresentThirdPartyRWBEditor(UIViewController *controller) {

@@ -8,4 +8,6 @@
                    identifier:(NSString *)identifier
                         items:(NSArray<NSDictionary *> *)items;
 
+- (void)setSurfaceItems:(NSArray<NSDictionary *> *)items;
+
 @end
