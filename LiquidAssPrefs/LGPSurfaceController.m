@@ -424,6 +424,10 @@ static void LGRestartAssistiveTouchDaemon(void) {
     LGPresentThirdPartyRWBAppList(self);
 }
 
+- (void)showTabBarNotice {
+    LGPresentTabBarNotice(self, YES);
+}
+
 - (void)clearLogs {
     BOOL removed = LGClearLiquidAssLogs();
     LGPresentInfoSheet(self,

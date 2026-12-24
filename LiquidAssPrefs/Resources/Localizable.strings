@@ -234,3 +234,10 @@
 "prefs.misc.clear_logs.subtitle" = "删除 liquidglass.log，释放空间。";
 "prefs.misc.clear_logs.done" = "日志已清空。";
 "prefs.misc.clear_logs.none" = "没有找到日志文件。";
+
+"prefs.notice.tabbar.title" = "重要提示";
+"prefs.notice.tabbar.body" = "并不是所有 App 的底栏都能适配，受系统限制无法做到。\n\n请到「系统界面 → 标签栏 → 排除的 App」里把该应用加进去，然后注销生效。\n\n输入「%@」后点确定关闭本提示。";
+"prefs.notice.tabbar.placeholder" = "输入「%@」后点确定";
+"prefs.notice.tabbar.confirm_word" = "知道了";
+"prefs.notice.tabbar.row_title" = "适配提示";
+"prefs.notice.tabbar.row_subtitle" = "哪些 App 的底栏无法适配、该怎么绕开";

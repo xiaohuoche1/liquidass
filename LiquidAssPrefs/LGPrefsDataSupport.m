@@ -1058,6 +1058,9 @@ NSArray<NSDictionary *> *LGMoreOptionsItems(void) {
     [items addObject:LGNavSetting(LGLocalized(@"prefs.misc.export_logs.title"),
                                   @"",
                                   @"exportLogs")];
+    [items addObject:LGNavSetting(LGLocalized(@"prefs.notice.tabbar.row_title"),
+                                  LGLocalized(@"prefs.notice.tabbar.row_subtitle"),
+                                  @"showTabBarNotice")];
     [items addObject:LGNavSetting(LGLocalized(@"prefs.misc.clear_logs.title"),
                                   LGLocalized(@"prefs.misc.clear_logs.subtitle"),
                                   @"clearLogs")];

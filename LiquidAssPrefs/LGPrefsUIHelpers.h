@@ -83,5 +83,8 @@ void LGPresentPendingChangesAlert(UIViewController *controller,
 void LGPresentThirdPartyRWBEditor(UIViewController *controller);
 void LGPresentThirdPartyRWBAppList(UIViewController *controller);
 BOOL LGClearLiquidAssLogs(void);
+BOOL LGIsTabBarNoticeAcknowledged(void);
+void LGPresentTabBarNotice(UIViewController *controller, BOOL allowCancel);
+void LGPresentTabBarNoticeIfNeeded(UIViewController *controller);
 void LGPresentGlobalControlsAppList(UIViewController *controller);
 void LGPresentTabBarAppList(UIViewController *controller);

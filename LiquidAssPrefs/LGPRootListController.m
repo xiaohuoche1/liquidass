@@ -142,6 +142,14 @@
     [self updateRespringBarAnimated:NO];
     LGRefreshCircularBackItem(self.navigationItem.rightBarButtonItem);
     LGScheduleRespringBarGlassRefresh(self.lg_respringBar);
+    if (self.navigationController.topViewController == self) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            if (self.navigationController.topViewController != self) return;
+            if (self.presentedViewController) return;
+            LGPresentTabBarNoticeIfNeeded(self);
+        });
+    }
+
     NSString *surface = LGLastSurfaceIdentifier();
     if (self.navigationController.topViewController != self) return;
     if (!surface.length) return;

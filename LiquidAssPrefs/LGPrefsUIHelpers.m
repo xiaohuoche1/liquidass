@@ -1573,6 +1573,88 @@ BOOL LGClearLiquidAssLogs(void) {
 static void LGPresentAppList(UIViewController *controller, NSString *key,
                             NSString *title, NSArray<NSString *> *defaults);
 
+static NSString * const kLGTabBarNoticeAckKey = @"Notice.TabBarAck";
+
+BOOL LGIsTabBarNoticeAcknowledged(void) {
+    CFPreferencesAppSynchronize((__bridge CFStringRef)LGPrefsDomain);
+    return CFPreferencesGetAppBooleanValue((__bridge CFStringRef)kLGTabBarNoticeAckKey,
+                                           (__bridge CFStringRef)LGPrefsDomain,
+                                           NULL);
+}
+
+static void LGSetTabBarNoticeAcknowledged(void) {
+    CFPreferencesSetAppValue((__bridge CFStringRef)kLGTabBarNoticeAckKey,
+                             kCFBooleanTrue,
+                             (__bridge CFStringRef)LGPrefsDomain);
+    CFPreferencesAppSynchronize((__bridge CFStringRef)LGPrefsDomain);
+}
+
+static NSString *LGNoticeConfirmWord(void) {
+    return LGLocalized(@"prefs.notice.tabbar.confirm_word");
+}
+
+@interface LGNoticeConfirmObserver : NSObject
+@property (nonatomic, weak) UIAlertAction *confirmAction;
+- (void)textFieldDidChange:(UITextField *)textField;
+@end
+
+@implementation LGNoticeConfirmObserver
+- (void)textFieldDidChange:(UITextField *)textField {
+    NSString *expected = LGNoticeConfirmWord();
+    NSString *typed = [textField.text stringByTrimmingCharactersInSet:
+                       NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    self.confirmAction.enabled = expected.length && [typed isEqualToString:expected];
+}
+@end
+
+void LGPresentTabBarNotice(UIViewController *controller, BOOL allowCancel) {
+    if (!controller) return;
+    NSString *confirmWord = LGNoticeConfirmWord();
+    NSString *message = [NSString stringWithFormat:LGLocalized(@"prefs.notice.tabbar.body"), confirmWord];
+
+    UIAlertController *alert =
+        [UIAlertController alertControllerWithTitle:LGLocalized(@"prefs.notice.tabbar.title")
+                                            message:message
+                                     preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = [NSString stringWithFormat:LGLocalized(@"prefs.notice.tabbar.placeholder"), confirmWord];
+        textField.autocorrectionType = UITextAutocorrectionTypeNo;
+        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        textField.clearButtonMode = UITextFieldViewModeWhileEditing;
+        textField.returnKeyType = UIReturnKeyDefault;
+    }];
+
+    UIAlertAction *confirm = [UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.ok")
+                                                      style:UIAlertActionStyleDefault
+                                                    handler:^(UIAlertAction *action) {
+        LGSetTabBarNoticeAcknowledged();
+    }];
+    confirm.enabled = NO;
+    [alert addAction:confirm];
+
+    if (allowCancel) {
+        [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.cancel")
+                                                  style:UIAlertActionStyleCancel
+                                                handler:nil]];
+    }
+
+    LGNoticeConfirmObserver *observer = [LGNoticeConfirmObserver new];
+    observer.confirmAction = confirm;
+    objc_setAssociatedObject(alert, "LGTabBarNoticeObserver", observer, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (alert.textFields.firstObject) {
+        [alert.textFields.firstObject addTarget:observer
+                                        action:@selector(textFieldDidChange:)
+                              forControlEvents:UIControlEventEditingChanged];
+    }
+
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+void LGPresentTabBarNoticeIfNeeded(UIViewController *controller) {
+    if (LGIsTabBarNoticeAcknowledged()) return;
+    LGPresentTabBarNotice(controller, NO);
+}
+
 void LGPresentThirdPartyRWBAppList(UIViewController *controller) {
     LGPresentAppList(controller, @"RWB.ThirdPartyBundleIDs",
                      LGLocalized(@"prefs.misc.rwb_third_party.title"), nil);

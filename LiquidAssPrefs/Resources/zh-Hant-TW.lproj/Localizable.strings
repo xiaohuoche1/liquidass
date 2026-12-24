@@ -234,3 +234,10 @@
 "prefs.misc.clear_logs.subtitle" = "刪除 liquidglass.log，釋放空間。";
 "prefs.misc.clear_logs.done" = "日誌已清除。";
 "prefs.misc.clear_logs.none" = "沒有找到日誌檔。";
+
+"prefs.notice.tabbar.title" = "重要提示";
+"prefs.notice.tabbar.body" = "並不是所有 App 的底欄都能適配，受系統限制無法做到。\n\n請到「系統介面 → 標籤列 → 排除的 App」裡把該應用加進去，然後登出（Respring）生效。\n\n輸入「%@」後點確定關閉本提示。";
+"prefs.notice.tabbar.placeholder" = "輸入「%@」後點確定";
+"prefs.notice.tabbar.confirm_word" = "知道了";
+"prefs.notice.tabbar.row_title" = "適配提示";
+"prefs.notice.tabbar.row_subtitle" = "哪些 App 的底欄無法適配、該怎麼繞開";
