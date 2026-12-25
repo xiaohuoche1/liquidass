@@ -19,33 +19,11 @@ on:
           - rootful
 
 jobs:
-  setup:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - name: set matrix
-        id: set-matrix
-        run: |
-          SCHEME="${{ github.event.inputs.scheme }}"
-          if [ -z "$SCHEME" ] || [ "$SCHEME" = "all" ]; then
-            echo 'matrix=["rootless","roothide"]' >> $GITHUB_OUTPUT
-          else
-            echo "matrix=[\"$SCHEME\"]" >> $GITHUB_OUTPUT
-          fi
-
   build:
-    needs: setup
-    runs-on: macos-14
-    strategy:
-      # 两个 scheme 并行会互相抢 macOS 并发额度导致任务被取消，这里串行出包
-      max-parallel: 1
-      matrix:
-        scheme: ${{ fromJson(needs.setup.outputs.matrix) }}
-      fail-fast: false
-
+    runs-on: macos-latest
     env:
       DEVICE_TARGET: "iphone:clang:16.5:15.0"
+      SCHEME_INPUT: ${{ github.event.inputs.scheme }}
 
     steps:
       - name: checkout
@@ -77,76 +55,60 @@ jobs:
           rm -rf theos/sdks/.git
           ls theos/sdks | head -20
 
-      - name: set THEOS env var
-        run: echo "THEOS=$GITHUB_WORKSPACE/theos" >> $GITHUB_ENV
-
       - name: install deps
         run: |
           brew install ldid make
           echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
 
-      - name: build (${{ matrix.scheme }})
+      # 单个 macOS job 内顺序出双包：矩阵第二个 job 常被取消，串行更稳
+      - name: build packages
+        env:
+          THEOS: ${{ github.workspace }}/theos
         run: |
-          SCHEME_FLAG=""
-          if [ "${{ matrix.scheme }}" = "rootless" ]; then
-            SCHEME_FLAG="THEOS_PACKAGE_SCHEME=rootless"
-          elif [ "${{ matrix.scheme }}" = "roothide" ]; then
-            SCHEME_FLAG="THEOS_PACKAGE_SCHEME=roothide"
-          fi
-          make clean
-          make package \
-            ARCHS="arm64 arm64e" \
-            TARGET="$DEVICE_TARGET" \
-            FINALPACKAGE=1 \
-            $SCHEME_FLAG
-
-      - name: rename package (${{ matrix.scheme }})
-        run: |
+          set -euo pipefail
           VERSION="$(sed -n 's/^Version: //p' control | head -n 1)"
-          case "${{ matrix.scheme }}" in
-            rootless) SUFFIX="无根" ;;
-            roothide) SUFFIX="隐根" ;;
-            *) SUFFIX="有根" ;;
-          esac
           mkdir -p out
-          DEB="$(ls packages/*.deb | head -n 1)"
-          cp "$DEB" "out/季伯液态-${VERSION}-${SUFFIX}.deb"
+          run_scheme() {
+            scheme="$1"
+            case "$scheme" in
+              rootless) suffix="无根" ;;
+              roothide) suffix="隐根" ;;
+              *) suffix="有根" ;;
+            esac
+            echo "=== building $scheme ==="
+            make clean >/dev/null 2>&1 || true
+            rm -rf packages
+            make package \
+              ARCHS="arm64 arm64e" \
+              TARGET="$DEVICE_TARGET" \
+              FINALPACKAGE=1 \
+              THEOS_PACKAGE_SCHEME="$scheme"
+            DEB="$(ls packages/*.deb | head -n 1)"
+            cp "$DEB" "out/季伯液态-${VERSION}-${suffix}.deb"
+          }
+          if [ "${SCHEME_INPUT:-all}" = "all" ] || [ -z "${SCHEME_INPUT:-}" ]; then
+            run_scheme rootless
+            run_scheme roothide
+          else
+            run_scheme "$SCHEME_INPUT"
+          fi
           ls -la out
 
-      - name: upload package (${{ matrix.scheme }})
+      - name: upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.scheme }}-package
+          name: packages
           path: out/*.deb
 
   release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    if: github.event_name != 'pull_request'
     steps:
-      - name: download all artifacts
+      - name: download packages
         uses: actions/download-artifact@v4
         with:
-          path: ./all-packages
-          pattern: "*-package"
-          merge-multiple: true
-
-      - name: update nightly release
-        uses: ncipollo/release-action@v1
-        with:
-          artifacts: "./all-packages/*.deb"
-          allowUpdates: true
-          tag: nightly
-          name: "Nightly"
-          body: |
-            This build was automatically generated from the latest commit on `main`.
-
-            **Commit SHA:** ${{ github.sha }}
-            **Triggered by:** @${{ github.actor }}
-
-            > [!NOTE]
-            > A nightly build is basically the next update partially done. Additionally, this build might have the old version number but the code itself should has the latest commit.
-          prerelease: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+          name: packages
+          path: out
+      - name: show
+        run: ls -la out
