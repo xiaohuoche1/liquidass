@@ -36,7 +36,7 @@ jobs:
 
   build:
     needs: setup
-    runs-on: macos-latest
+    runs-on: macos-14
     strategy:
       # 两个 scheme 并行会互相抢 macOS 并发额度导致任务被取消，这里串行出包
       max-parallel: 1
