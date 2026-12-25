@@ -58,6 +58,14 @@ FOUNDATION_EXPORT NSString * const LGTintOverrideDark;
 CGFloat LGEffectiveBannerBlur(CGFloat configuredBlur);
 
 BOOL LG_prefBool(NSString *key, BOOL fallback);
+
+// 标签栏适配记录：注入侧写入，设置页读取
+NSString *LGUnadaptableTabBarStorePath(void);
+void LGRecordUnadaptableTabBarApp(NSString *bundleIdentifier, NSString *reason);
+NSDictionary<NSString *, NSDictionary *> *LGUnadaptableTabBarRecords(void);
+void LGRemoveUnadaptableTabBarApp(NSString *bundleIdentifier);
+void LGClearUnadaptableTabBarRecords(void);
+NSString *LGUnadaptableTabBarDisplayName(NSString *bundleIdentifier);
 CGFloat LG_prefFloat(NSString *key, CGFloat fallback);
 NSInteger LG_prefInteger(NSString *key, NSInteger fallback);
 NSString *LG_prefString(NSString *key, NSString *fallback);

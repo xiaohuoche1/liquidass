@@ -241,3 +241,24 @@
 "prefs.notice.tabbar.confirm_word" = "知道了";
 "prefs.notice.tabbar.row_title" = "適配提示";
 "prefs.notice.tabbar.row_subtitle" = "哪些 App 的底欄無法適配、該怎麼繞開";
+
+"prefs.tab_bar.unadaptable.title" = "無法適配的 App";
+"prefs.tab_bar.unadaptable.subtitle_format" = "已記錄 %lu 個 App，點開可一鍵加入排除";
+"prefs.tab_bar.unadaptable.subtitle_empty" = "暫未發現，底欄異常時可先用排除列表";
+"prefs.tab_bar.unadaptable.body" = "已記錄 %lu 個 App 的底欄不是系統原生底欄，受系統限制本插件無法適配。加入排除列表並登出（Respring）後，這些 App 會回到原生樣式。";
+"prefs.tab_bar.unadaptable.empty" = "暫未偵測到無法適配的 App。若某個 App 底欄顯示異常，直接在排除列表加入它，再登出（Respring）即可。";
+"prefs.tab_bar.unadaptable.add" = "加入排除：%@";
+"prefs.tab_bar.unadaptable.added" = "已在排除列表：%@";
+"prefs.tab_bar.unadaptable.add_all" = "全部加入排除";
+"prefs.tab_bar.unadaptable.clear" = "清除偵測記錄";
+"prefs.tab_bar.unadaptable.added_hint" = "已寫入排除列表，登出（Respring）後生效。";
+"prefs.tab_bar.respring.title" = "生效方式";
+"prefs.tab_bar.respring.subtitle" = "排除列表變更後必須登出（Respring）才生效";
+"prefs.tab_bar.respring.button" = "立即登出";
+"prefs.tab_bar.respring.button_subtitle" = "讓標籤列排除設定生效";
+"prefs.misc.source.title" = "作者源";
+"prefs.misc.source.subtitle" = "點一下用 Sileo 加入作者源";
+"prefs.notice.tabbar.action_exclusions" = "去排除列表";
+
+"prefs.search.recent.title" = "最近搜尋";
+"prefs.search.recent.subtitle" = "點一下重新搜尋";

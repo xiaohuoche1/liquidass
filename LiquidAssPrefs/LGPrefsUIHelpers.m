@@ -1632,6 +1632,21 @@ void LGPresentTabBarNotice(UIViewController *controller, BOOL allowCancel) {
     confirm.enabled = NO;
     [alert addAction:confirm];
 
+    if (!allowCancel) {
+        __weak UIViewController *weakController = controller;
+        [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.notice.tabbar.action_exclusions")
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) {
+            LGSetTabBarNoticeAcknowledged();
+            UIViewController *strongController = weakController;
+            if (!strongController) return;
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)),
+                           dispatch_get_main_queue(), ^{
+                LGPresentTabBarAppList(strongController);
+            });
+        }]];
+    }
+
     if (allowCancel) {
         [alert addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.cancel")
                                                   style:UIAlertActionStyleCancel
@@ -1653,6 +1668,107 @@ void LGPresentTabBarNotice(UIViewController *controller, BOOL allowCancel) {
 void LGPresentTabBarNoticeIfNeeded(UIViewController *controller) {
     if (LGIsTabBarNoticeAcknowledged()) return;
     LGPresentTabBarNotice(controller, NO);
+}
+
+static NSString *LGTabBarExclusionsText(void) {
+    id stored = LGReadPreferenceObject(@"TabBar.Exclusions", nil);
+    if ([stored isKindOfClass:[NSString class]] && [stored length]) return stored;
+    return @"TikTok\ncom.zhiliaoapp.musically";
+}
+
+static BOOL LGTabBarExclusionsContain(NSString *bundleID) {
+    for (NSString *line in [LGTabBarExclusionsText() componentsSeparatedByString:@"\n"]) {
+        if ([[line stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]
+                isEqualToString:bundleID]) return YES;
+    }
+    return NO;
+}
+
+void LGAddBundlesToTabBarExclusions(NSArray<NSString *> *bundleIDs) {
+    if (!bundleIDs.count) return;
+    NSMutableOrderedSet<NSString *> *lines = [NSMutableOrderedSet orderedSet];
+    for (NSString *line in [LGTabBarExclusionsText() componentsSeparatedByString:@"\n"]) {
+        NSString *trimmed = [line stringByTrimmingCharactersInSet:
+                             NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (trimmed.length) [lines addObject:trimmed];
+    }
+    for (NSString *bundleID in bundleIDs) {
+        if (bundleID.length) [lines addObject:bundleID];
+    }
+    LGWritePreferenceObject(@"TabBar.Exclusions", [lines.array componentsJoinedByString:@"\n"]);
+}
+
+void LGPresentUnadaptableAppList(UIViewController *controller) {
+    if (!controller) return;
+    NSDictionary<NSString *, NSDictionary *> *records = LGUnadaptableTabBarRecords();
+    NSArray<NSString *> *bundleIDs = [[records allKeys]
+        sortedArrayUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+            NSNumber *da = records[a][@"date"] ?: @0;
+            NSNumber *db = records[b][@"date"] ?: @0;
+            return [db compare:da];
+        }];
+
+    if (!bundleIDs.count) {
+        LGPresentInfoSheet(controller,
+                           LGLocalized(@"prefs.tab_bar.unadaptable.title"),
+                           LGLocalized(@"prefs.tab_bar.unadaptable.empty"));
+        return;
+    }
+
+    NSString *message = [NSString stringWithFormat:LGLocalized(@"prefs.tab_bar.unadaptable.body"),
+                         (unsigned long)bundleIDs.count];
+    UIAlertController *sheet =
+        [UIAlertController alertControllerWithTitle:LGLocalized(@"prefs.tab_bar.unadaptable.title")
+                                            message:message
+                                     preferredStyle:UIAlertControllerStyleActionSheet];
+
+    NSUInteger limit = MIN(bundleIDs.count, 6);
+    for (NSUInteger i = 0; i < limit; i++) {
+        NSString *bundleID = bundleIDs[i];
+        NSString *name = LGUnadaptableTabBarDisplayName(bundleID);
+        BOOL already = LGTabBarExclusionsContain(bundleID);
+        NSString *title = already
+            ? [NSString stringWithFormat:LGLocalized(@"prefs.tab_bar.unadaptable.added"), name]
+            : [NSString stringWithFormat:LGLocalized(@"prefs.tab_bar.unadaptable.add"), name];
+        [sheet addAction:[UIAlertAction actionWithTitle:title
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) {
+            if (already) return;
+            LGAddBundlesToTabBarExclusions(@[bundleID]);
+            LGPresentInfoSheet(controller,
+                               LGLocalized(@"prefs.tab_bar.unadaptable.title"),
+                               LGLocalized(@"prefs.tab_bar.unadaptable.added_hint"));
+        }]];
+    }
+
+    [sheet addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.tab_bar.unadaptable.add_all")
+                                              style:UIAlertActionStyleDestructive
+                                            handler:^(UIAlertAction *action) {
+        NSMutableArray<NSString *> *toAdd = [NSMutableArray array];
+        for (NSString *bundleID in bundleIDs) {
+            if (!LGTabBarExclusionsContain(bundleID)) [toAdd addObject:bundleID];
+        }
+        LGAddBundlesToTabBarExclusions(toAdd);
+        LGPresentInfoSheet(controller,
+                           LGLocalized(@"prefs.tab_bar.unadaptable.title"),
+                           LGLocalized(@"prefs.tab_bar.unadaptable.added_hint"));
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.tab_bar.unadaptable.clear")
+                                              style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction *action) {
+        LGClearUnadaptableTabBarRecords();
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:LGLocalized(@"prefs.button.cancel")
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+
+    if (sheet.popoverPresentationController) {
+        sheet.popoverPresentationController.sourceView = controller.view;
+        sheet.popoverPresentationController.sourceRect =
+            CGRectMake(CGRectGetMidX(controller.view.bounds),
+                       CGRectGetMidY(controller.view.bounds), 1.0, 1.0);
+    }
+    [controller presentViewController:sheet animated:YES completion:nil];
 }
 
 void LGPresentThirdPartyRWBAppList(UIViewController *controller) {

@@ -2108,6 +2108,47 @@ static UITabBar *LGFindTabBarInView(UIView *view) {
 
 %end
 
+static BOOL LGTabBarViewLooksCustom(UIView *view) {
+    if (!view || view.hidden || view.alpha < 0.01) return NO;
+    NSString *cls = NSStringFromClass([view class]);
+    if (!cls.length) return NO;
+    if ([cls containsString:@"UITabBar"]) return NO;
+    if ([cls containsString:@"TabBarBar"]) return NO;
+    if (![cls containsString:@"TabBar"] && ![cls containsString:@"Tabbar"]) return NO;
+    if (CGRectGetWidth(view.bounds) < 120.0) return NO;
+    if (CGRectGetHeight(view.bounds) < 30.0) return NO;
+    return YES;
+}
+
+static void LGScanForCustomTabBar(UIView *view, NSInteger depth, NSString **foundClass) {
+    if (!view || depth > 8 || *foundClass) return;
+    if (LGTabBarViewLooksCustom(view)) {
+        *foundClass = NSStringFromClass([view class]);
+        return;
+    }
+    for (UIView *sub in view.subviews) {
+        LGScanForCustomTabBar(sub, depth + 1, foundClass);
+        if (*foundClass) return;
+    }
+}
+
+static void LGDetectUnadaptableTabBar(void) {
+    if (!lgHostEnabled(@"TabBar")) return;
+    NSString *bundleID = LGMainBundleIdentifier();
+    if (!bundleID.length) return;
+    if ([bundleID hasPrefix:@"com.apple."]) return;
+
+    NSString *customClass = nil;
+    for (UIWindow *window in UIApplication.sharedApplication.windows) {
+        LGScanForCustomTabBar(window, 0, &customClass);
+        if (customClass) break;
+    }
+    if (customClass) {
+        LGRecordUnadaptableTabBarApp(bundleID,
+                                     [@"custom:" stringByAppendingString:customClass]);
+    }
+}
+
 %ctor {
     if (LGIsExcludedSystemProcess()) return;
     %init(LGTabBarHooks);
@@ -2118,5 +2159,9 @@ static UITabBar *LGFindTabBarInView(UIView *view) {
                 LGRefreshTabBarsInView(window);
             }
         });
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.5 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        LGDetectUnadaptableTabBar();
     });
 }

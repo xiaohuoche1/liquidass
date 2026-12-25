@@ -88,3 +88,5 @@ void LGPresentTabBarNotice(UIViewController *controller, BOOL allowCancel);
 void LGPresentTabBarNoticeIfNeeded(UIViewController *controller);
 void LGPresentGlobalControlsAppList(UIViewController *controller);
 void LGPresentTabBarAppList(UIViewController *controller);
+void LGPresentUnadaptableAppList(UIViewController *controller);
+void LGAddBundlesToTabBarExclusions(NSArray<NSString *> *bundleIDs);

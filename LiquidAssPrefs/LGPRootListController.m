@@ -61,24 +61,53 @@
 
     self.title = LGPrefsAppName();
     UIView *hero = [self heroCard];
-    UIButton *surfacesButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSurfaces) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSurfaces) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSurfaces) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSurfaces) action:@selector(openSurfaces)];
-    UIButton *moreOptionsButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceMoreOptions) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceMoreOptions) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceMoreOptions) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceMoreOptions) action:@selector(handleAboutPressed)];
-    UIButton *respringButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.respring.title") subtitle:LGLocalized(@"prefs.misc.respring.subtitle") color:[UIColor systemOrangeColor] symbolName:@"arrow.counterclockwise.circle.fill" action:@selector(handleRespringPressed)];
-    UIButton *aboutButton = (UIButton *)[self navCardWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSettings) subtitle:LGPrefsSurfaceSubtitle(LGPrefsSurfaceSettings) color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSettings) symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSettings) action:@selector(openPrefsSettings)];
-    UIButton *sponsorButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.sponsor.title") subtitle:LGLocalized(@"prefs.misc.sponsor.subtitle") color:[UIColor systemPinkColor] symbolName:@"cup.and.saucer.fill" action:@selector(showSponsor)];
-    UIButton *qqGroupButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.misc.qq.title") subtitle:LGLocalized(@"prefs.misc.qq.subtitle") color:[UIColor systemBlueColor] symbolName:@"person.3.fill" action:@selector(joinQQGroup)];
-    self.lg_menuButtons = @[surfacesButton];
+    UIButton *surfacesButton = (UIButton *)[self navTileWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSurfaces)
+                                                          color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSurfaces)
+                                                     symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSurfaces)
+                                                         action:@selector(openSurfaces)];
+    UIButton *searchButton = (UIButton *)[self navTileWithTitle:LGLocalized(@"prefs.search.title")
+                                                         color:[UIColor systemTealColor]
+                                                    symbolName:@"magnifyingglass"
+                                                        action:@selector(openSearch)];
+    UIButton *moreOptionsButton = (UIButton *)[self navTileWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceMoreOptions)
+                                                              color:LGPrefsSurfaceTintColor(LGPrefsSurfaceMoreOptions)
+                                                         symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceMoreOptions)
+                                                             action:@selector(handleAboutPressed)];
+    UIButton *respringButton = (UIButton *)[self navTileWithTitle:LGLocalized(@"prefs.misc.respring.title")
+                                                           color:[UIColor systemOrangeColor]
+                                                      symbolName:@"arrow.counterclockwise.circle.fill"
+                                                          action:@selector(handleRespringPressed)];
+    UIButton *aboutButton = (UIButton *)[self navTileWithTitle:LGPrefsSurfaceTitle(LGPrefsSurfaceSettings)
+                                                        color:LGPrefsSurfaceTintColor(LGPrefsSurfaceSettings)
+                                                   symbolName:LGPrefsSurfaceSymbolName(LGPrefsSurfaceSettings)
+                                                       action:@selector(openPrefsSettings)];
+    UIButton *sponsorButton = (UIButton *)[self navTileWithTitle:LGLocalized(@"prefs.misc.sponsor.title")
+                                                          color:[UIColor systemPinkColor]
+                                                     symbolName:@"cup.and.saucer.fill"
+                                                         action:@selector(showSponsor)];
+    UIButton *qqGroupButton = (UIButton *)[self navTileWithTitle:LGLocalized(@"prefs.misc.qq.title")
+                                                          color:[UIColor systemBlueColor]
+                                                     symbolName:@"person.3.fill"
+                                                         action:@selector(joinQQGroup)];
+    UIButton *sourceButton = (UIButton *)[self navTileWithTitle:LGLocalized(@"prefs.misc.source.title")
+                                                         color:[UIColor systemIndigoColor]
+                                                    symbolName:@"shippingbox.fill"
+                                                        action:@selector(openAuthorRepo)];
+    self.lg_menuButtons = @[surfacesButton, searchButton, moreOptionsButton, respringButton,
+                            aboutButton, sponsorButton, qqGroupButton, sourceButton];
 
-    UIButton *searchButton = (UIButton *)[self navCardWithTitle:LGLocalized(@"prefs.search.title") subtitle:LGLocalized(@"prefs.search.subtitle") color:[UIColor systemTealColor] symbolName:@"magnifyingglass" action:@selector(openSearch)];
-    UIView *primaryCard = [self cardWithRows:@[[self globalToggleRow], surfacesButton, searchButton]];
-    UIView *miscCard = [self cardWithRows:@[moreOptionsButton, respringButton, aboutButton, sponsorButton, qqGroupButton]];
+    UIView *primaryCard = [self cardWithRows:@[[self globalToggleRow]]];
+    UIView *gridCard = [self tileGridCardWithTiles:@[surfacesButton, searchButton,
+                                                      moreOptionsButton, respringButton,
+                                                      aboutButton, sponsorButton,
+                                                      qqGroupButton, sourceButton]];
     UIView *footer = [self versionFooterRow];
 
     [self.lg_stackView addArrangedSubview:hero];
     [self.lg_stackView addArrangedSubview:primaryCard];
-    [self.lg_stackView addArrangedSubview:miscCard];
+    [self.lg_stackView addArrangedSubview:gridCard];
     [self.lg_stackView addArrangedSubview:footer];
-    [self.lg_stackView setCustomSpacing:18.0 afterView:miscCard];
+    [self.lg_stackView setCustomSpacing:18.0 afterView:gridCard];
     [self updateMenuAvailability];
     [self updateSafeModeAvailability];
 }
@@ -565,6 +594,138 @@ static NSString *LGPPackageSchemeText(void) {
     label.numberOfLines = 0;
     label.translatesAutoresizingMaskIntoConstraints = NO;
     return label;
+}
+
+- (UIView *)tileGridCardWithTiles:(NSArray<UIView *> *)tiles {
+    UIView *card = [[UIView alloc] initWithFrame:CGRectZero];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    card.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
+    card.layer.cornerRadius = 18.0;
+    card.layer.cornerCurve = kCACornerCurveContinuous;
+    card.layer.shadowColor = UIColor.blackColor.CGColor;
+    card.layer.shadowOpacity = 0.055;
+    card.layer.shadowRadius = 9.0;
+    card.layer.shadowOffset = CGSizeMake(0.0, 5.0);
+
+    UIStackView *stack = [[UIStackView alloc] initWithFrame:CGRectZero];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 0.0;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [card addSubview:stack];
+    [NSLayoutConstraint activateConstraints:@[
+        [stack.topAnchor constraintEqualToAnchor:card.topAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor],
+        [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
+        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
+    ]];
+
+    NSMutableArray<UIView *> *rowViews = [NSMutableArray array];
+    for (NSUInteger index = 0; index < tiles.count; index += 2) {
+        UIStackView *row = [[UIStackView alloc] initWithFrame:CGRectZero];
+        row.axis = UILayoutConstraintAxisHorizontal;
+        row.spacing = 0.0;
+        row.distribution = UIStackViewDistributionFillEqually;
+        row.translatesAutoresizingMaskIntoConstraints = NO;
+
+        [row addArrangedSubview:tiles[index]];
+        if (index + 1 < tiles.count) {
+            [row addArrangedSubview:tiles[index + 1]];
+        } else {
+            UIView *filler = [[UIView alloc] initWithFrame:CGRectZero];
+            filler.translatesAutoresizingMaskIntoConstraints = NO;
+            [row addArrangedSubview:filler];
+        }
+        [rowViews addObject:row];
+    }
+
+    for (NSUInteger i = 0; i < rowViews.count; i++) {
+        if (i > 0) {
+            UIView *line = [[UIView alloc] initWithFrame:CGRectZero];
+            line.translatesAutoresizingMaskIntoConstraints = NO;
+            line.backgroundColor = UIColor.separatorColor;
+            [line.heightAnchor constraintEqualToConstant:0.5].active = YES;
+            [stack addArrangedSubview:line];
+        }
+        [stack addArrangedSubview:rowViews[i]];
+    }
+    return card;
+}
+
+- (UIView *)navTileWithTitle:(NSString *)title color:(UIColor *)color symbolName:(NSString *)symbolName action:(SEL)action {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.backgroundColor = UIColor.clearColor;
+    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+    if (action) {
+        [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    }
+
+    UIView *chip = [[UIView alloc] initWithFrame:CGRectZero];
+    chip.translatesAutoresizingMaskIntoConstraints = NO;
+    chip.backgroundColor = color ?: [UIColor systemBlueColor];
+    chip.layer.cornerRadius = 9.0;
+    chip.layer.cornerCurve = kCACornerCurveContinuous;
+    chip.userInteractionEnabled = NO;
+
+    UIView *glyph = LGMakeNavCardGlyphView(symbolName, UIColor.whiteColor);
+    glyph.userInteractionEnabled = NO;
+    [chip addSubview:glyph];
+
+    UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    titleLabel.text = title;
+    titleLabel.font = [UIFont systemFontOfSize:14.5 weight:UIFontWeightMedium];
+    titleLabel.textColor = UIColor.labelColor;
+    titleLabel.numberOfLines = 2;
+    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+
+    [button addSubview:chip];
+    [button addSubview:titleLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [button.heightAnchor constraintGreaterThanOrEqualToConstant:84.0],
+        [chip.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14.0],
+        [chip.topAnchor constraintEqualToAnchor:button.topAnchor constant:14.0],
+        [chip.widthAnchor constraintEqualToConstant:29.0],
+        [chip.heightAnchor constraintEqualToConstant:29.0],
+        [glyph.centerXAnchor constraintEqualToAnchor:chip.centerXAnchor],
+        [glyph.centerYAnchor constraintEqualToAnchor:chip.centerYAnchor],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14.0],
+        [titleLabel.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-10.0],
+        [titleLabel.topAnchor constraintEqualToAnchor:chip.bottomAnchor constant:9.0],
+        [titleLabel.bottomAnchor constraintLessThanOrEqualToAnchor:button.bottomAnchor constant:-10.0],
+    ]];
+    return button;
+}
+
+- (void)openAuthorRepo {
+    NSArray<NSString *> *candidates = @[
+        @"sileo://source/https://xiaohuoche1.github.io/jibo-repo/",
+        @"zbra://sources/add/https://xiaohuoche1.github.io/jibo-repo/",
+        @"https://xiaohuoche1.github.io/jibo-repo/",
+    ];
+    [self openFirstAvailableURL:candidates index:0];
+}
+
+- (void)openFirstAvailableURL:(NSArray<NSString *> *)candidates index:(NSUInteger)index {
+    if (index >= candidates.count) {
+        LGPresentInfoSheet(self,
+                           LGLocalized(@"prefs.misc.source.title"),
+                           @"xiaohuoche1.github.io/jibo-repo/");
+        return;
+    }
+    NSURL *url = [NSURL URLWithString:candidates[index]];
+    if (!url) {
+        [self openFirstAvailableURL:candidates index:index + 1];
+        return;
+    }
+    __weak typeof(self) weakSelf = self;
+    [UIApplication.sharedApplication openURL:url
+                                     options:@{}
+                           completionHandler:^(BOOL success) {
+        if (success) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [weakSelf openFirstAvailableURL:candidates index:index + 1];
+        });
+    }];
 }
 
 - (UIView *)navCardWithTitle:(NSString *)title subtitle:(NSString *)subtitle color:(UIColor *)color symbolName:(NSString *)symbolName action:(SEL)action {

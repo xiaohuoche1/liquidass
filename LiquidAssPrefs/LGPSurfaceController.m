@@ -10,6 +10,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <math.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <notify.h>
 
@@ -422,6 +423,14 @@ static void LGRestartAssistiveTouchDaemon(void) {
 
 - (void)editThirdPartyAppRWBApps {
     LGPresentThirdPartyRWBAppList(self);
+}
+
+- (void)showUnadaptableApps {
+    LGPresentUnadaptableAppList(self);
+}
+
+- (void)respringForTabBar {
+    LGPresentRespringConfirmation(self);
 }
 
 - (void)showTabBarNotice {
@@ -1677,10 +1686,8 @@ static void LGRestartAssistiveTouchDaemon(void) {
     } else {
         NSString *actionName = item[@"action"];
         if (actionName.length) {
-            SEL action = NSSelectorFromString(actionName);
-            if ([self respondsToSelector:action]) {
-                [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
-            }
+            [button addTarget:self action:@selector(lg_handleActionRow:)
+             forControlEvents:UIControlEventTouchUpInside];
         }
     }
     objc_setAssociatedObject(button, kLGPanelItemKey, item, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -1723,6 +1730,22 @@ static void LGRestartAssistiveTouchDaemon(void) {
         [body.bottomAnchor constraintEqualToAnchor:button.bottomAnchor],
     ]];
     return button;
+}
+
+- (void)lg_handleActionRow:(UIButton *)button {
+    NSDictionary *item = objc_getAssociatedObject(button, kLGPanelItemKey);
+    NSString *actionName = item[@"action"];
+    if (!actionName.length) return;
+
+    SEL paramAction = NSSelectorFromString([actionName stringByAppendingString:@"WithItem:"]);
+    if ([self respondsToSelector:paramAction]) {
+        ((void (*)(id, SEL, NSDictionary *))objc_msgSend)(self, paramAction, item);
+        return;
+    }
+    SEL action = NSSelectorFromString(actionName);
+    if ([self respondsToSelector:action]) {
+        ((void (*)(id, SEL))objc_msgSend)(self, action);
+    }
 }
 
 - (void)openSurfaceForNavigationButton:(UIButton *)button {

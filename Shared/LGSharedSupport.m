@@ -1,5 +1,6 @@
 #import "LGSharedSupport.h"
 #import <objc/runtime.h>
+#import <objc/message.h>
 #import <os/lock.h>
 #import <stdlib.h>
 #import <sys/sysctl.h>
@@ -48,6 +49,80 @@ __attribute__((weak)) int __isOSVersionAtLeast(int major, int minor, int patch) 
 }
 
 NSString * const LGPrefsDomain = @"com.jiboteng.jiboyetai.prefs";
+
+#pragma mark - 标签栏适配记录
+
+NSString *LGUnadaptableTabBarStorePath(void) {
+    static NSString *path = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        path = jbroot(@"/var/mobile/Library/Preferences/com.jiboteng.jiboyetai.tabbar-unadaptable.plist");
+    });
+    return path;
+}
+
+NSDictionary<NSString *, NSDictionary *> *LGUnadaptableTabBarRecords(void) {
+    id stored = [NSDictionary dictionaryWithContentsOfFile:LGUnadaptableTabBarStorePath()];
+    return [stored isKindOfClass:[NSDictionary class]] ? stored : @{};
+}
+
+static void LGWriteUnadaptableTabBarRecords(NSDictionary *records) {
+    NSString *path = LGUnadaptableTabBarStorePath();
+    NSString *directory = [path stringByDeletingLastPathComponent];
+    [[NSFileManager defaultManager] createDirectoryAtPath:directory
+                              withIntermediateDirectories:YES
+                                               attributes:nil
+                                                    error:nil];
+    [records writeToFile:path atomically:YES];
+}
+
+void LGRecordUnadaptableTabBarApp(NSString *bundleIdentifier, NSString *reason) {
+    if (!bundleIdentifier.length) return;
+    static NSMutableSet<NSString *> *seen = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{ seen = [NSMutableSet set]; });
+    if ([seen containsObject:bundleIdentifier]) return;
+    [seen addObject:bundleIdentifier];
+
+    NSMutableDictionary *records = [LGUnadaptableTabBarRecords() mutableCopy];
+    NSDictionary *existing = records[bundleIdentifier];
+    NSMutableDictionary *entry = [NSMutableDictionary dictionary];
+    entry[@"reason"] = reason.length ? reason : @"custom";
+    entry[@"date"] = existing[@"date"] ?: @([[NSDate date] timeIntervalSince1970]);
+    entry[@"hits"] = @([existing[@"hits"] integerValue] + 1);
+    records[bundleIdentifier] = entry;
+    LGWriteUnadaptableTabBarRecords(records);
+}
+
+void LGRemoveUnadaptableTabBarApp(NSString *bundleIdentifier) {
+    if (!bundleIdentifier.length) return;
+    NSMutableDictionary *records = [LGUnadaptableTabBarRecords() mutableCopy];
+    if (!records[bundleIdentifier]) return;
+    [records removeObjectForKey:bundleIdentifier];
+    LGWriteUnadaptableTabBarRecords(records);
+}
+
+void LGClearUnadaptableTabBarRecords(void) {
+    LGWriteUnadaptableTabBarRecords(@{});
+}
+
+NSString *LGUnadaptableTabBarDisplayName(NSString *bundleIdentifier) {
+    if (!bundleIdentifier.length) return @"";
+    Class cls = NSClassFromString(@"LSApplicationProxy");
+    if (cls && [cls respondsToSelector:NSSelectorFromString(@"applicationProxyForIdentifier:")]) {
+        id proxy = ((id (*)(id, SEL, id))objc_msgSend)(cls,
+                                                       NSSelectorFromString(@"applicationProxyForIdentifier:"),
+                                                       bundleIdentifier);
+        if (proxy) {
+            SEL nameSel = NSSelectorFromString(@"localizedName");
+            if ([proxy respondsToSelector:nameSel]) {
+                NSString *name = ((id (*)(id, SEL))objc_msgSend)(proxy, nameSel);
+                if ([name isKindOfClass:[NSString class]] && name.length) return name;
+            }
+        }
+    }
+    return bundleIdentifier;
+}
 CFStringRef const LGPrefsChangedNotification = CFSTR("com.jiboteng.jiboyetai.prefs/Reload");
 CFStringRef const LGPrefsRespringNotification = CFSTR("com.jiboteng.jiboyetai.prefs/Respring");
 const char * const LGPrefsChangedNotificationCString = "com.jiboteng.jiboyetai.prefs/Reload";

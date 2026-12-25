@@ -880,8 +880,17 @@ NSArray<NSDictionary *> *LGClockItems(void) {
 }
 
 NSArray<NSDictionary *> *LGTabBarItems(void) {
+    NSUInteger unadaptableCount = LGUnadaptableTabBarRecords().count;
+    NSString *unadaptableSubtitle = unadaptableCount
+        ? [NSString stringWithFormat:LGLocalized(@"prefs.tab_bar.unadaptable.subtitle_format"),
+           (unsigned long)unadaptableCount]
+        : LGLocalized(@"prefs.tab_bar.unadaptable.subtitle_empty");
     return LGJoinItemGroups(@[
         @[
+            LGKeyedNavSetting(@"TabBar.Unadaptable",
+                              LGLocalized(@"prefs.tab_bar.unadaptable.title"),
+                              unadaptableSubtitle,
+                              @"showUnadaptableApps"),
             LGKeyedNavSetting(@"TabBar.Exclusions",
                               LGLocalized(@"prefs.tab_bar.exclusions.title"),
                               LGLocalized(@"prefs.tab_bar.exclusions.subtitle"),
@@ -894,6 +903,13 @@ NSArray<NSDictionary *> *LGTabBarItems(void) {
         LGSettingsControlledByKey(
             LGRendererItemsForHostPrefix(@"TabBarSelection"),
             @"TabBar.Enabled", @YES),
+        @[
+            LGSectionSetting(LGLocalized(@"prefs.tab_bar.respring.title"),
+                             LGLocalized(@"prefs.tab_bar.respring.subtitle")),
+            LGNavSetting(LGLocalized(@"prefs.tab_bar.respring.button"),
+                         LGLocalized(@"prefs.tab_bar.respring.button_subtitle"),
+                         @"respringForTabBar"),
+        ],
     ]);
 }
 
